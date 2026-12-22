@@ -1,0 +1,125 @@
+.entry-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+  background: var(--canvas);
+  color: var(--text);
+}
+.entry-frame { width: min(100%, 420px); }
+.entry-frame-setup { width: min(100%, 480px); }
+.entry-brand { display: flex; justify-content: center; margin-bottom: 28px; }
+.entry-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(24px, 5vw, 36px);
+  background: var(--surface);
+  box-shadow: 0 6px 26px rgb(0 0 0 / 20%);
+}
+.entry-heading { margin-bottom: 26px; }
+.entry-heading h1 { margin: 0; font-size: 29px; line-height: 1.3; letter-spacing: -.035em; }
+.entry-heading p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.entry-form { display: grid; gap: 19px; }
+.entry-form .primary-button { width: 100%; margin: 3px 0 0; justify-content: center; }
+
+.config-workspace { max-width: 960px; }
+.config-list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.config-item { min-width: 0; scroll-margin-top: 16px; }
+.config-item + .config-item { border-top: 1px solid var(--row-line); }
+.config-item summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 21px 24px;
+  list-style: none;
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+.config-item summary::-webkit-details-marker { display: none; }
+.config-item summary:hover { background: var(--nav-active); }
+.config-kind {
+  display: grid; place-items: center; flex: 0 0 39px; height: 39px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--inset); color: var(--link);
+}
+.config-label { min-width: 0; display: grid; gap: 4px; }
+.config-label strong { font-size: 16px; line-height: 1.4; }
+.config-label > span { color: var(--muted); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.config-label bdi, .config-note a { font-variant-numeric: tabular-nums; }
+.config-separator { color: var(--control-line); padding-inline: 3px; }
+.config-chevron {
+  flex: 0 0 8px; height: 8px; margin-inline: auto 4px;
+  border: solid var(--control-line); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.config-item[open] .config-chevron { transform: rotate(225deg); }
+.config-item[open] > summary { border-radius: 10px 10px 0 0; background: var(--nav-active); }
+.config-item .config-form { border-top: 1px solid var(--row-line); padding: 22px 24px; }
+.config-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.config-form fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+.config-field { min-width: 0; }
+.config-field > label { display: block; margin-bottom: 7px; color: var(--text); font-size: 14px; font-weight: 650; }
+.config-field > label span { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.config-form input:not([type="hidden"]) {
+  display: block; width: 100%; min-height: 43px; border: 1px solid var(--control-line); border-radius: 7px;
+  background: var(--inset); color: var(--text); padding: 8px 12px; font: inherit; font-size: 16px; line-height: 1.4;
+}
+.config-form input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.config-form input:disabled { background: var(--inset); color: var(--muted); }
+.config-form .form-hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.config-password-wrap { display: flex; align-items: center; position: relative; }
+.config-password-wrap input:not([type="hidden"]) { padding-right: 58px; }
+.config-password-wrap button {
+  position: absolute; inset-inline-end: 4px; min-height: 35px; min-width: 45px; border: 0; border-radius: 4px;
+  color: var(--link); background: transparent; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600;
+}
+.config-password-wrap button:hover { background: var(--nav-active); }
+.config-note { margin: 20px 0; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--inset); color: var(--muted); }
+.config-note strong { display: block; font-size: 13px; }
+.config-note p, .config-related { margin: 4px 0 0; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.config-related { margin: -7px 24px 20px; color: var(--muted); }
+.config-related a, .config-unavailable a, .config-note a, .config-workspace .form-success a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.config-related a { margin-left: .25em; }
+.config-unavailable {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  padding: 12px 15px; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--inset); color: var(--muted); font-size: 14px;
+}
+.config-review {
+  width: min(430px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border: 1px solid var(--line);
+  border-radius: 14px; padding: 25px; background: var(--surface); color: var(--text); box-shadow: 0 14px 70px rgb(0 0 0 / 36%);
+}
+.config-review::backdrop { background: rgb(0 0 0 / 70%); }
+.config-review h2 { margin: 0; font-size: 21px; }
+.config-review p { margin: 12px 0 22px; white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.7; color: var(--muted); }
+.config-review form { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.config-review button, .config-form .primary-button { margin: 0; }
+.config-form button[disabled], .config-form :disabled button { opacity: .6; cursor: default; }
+@media (max-width: 760px) {
+  .config-item { scroll-margin-top: 72px; }
+}
+@media (max-width: 650px) {
+  .config-item summary { gap: 12px; padding: 17px; }
+  .config-item .config-form { padding: 18px 16px; }
+  .config-grid { grid-template-columns: minmax(0,1fr); gap: 17px; }
+  .config-related { margin-inline: 16px; }
+  .config-form .primary-button { width: 100%; justify-content: center; }
+  .entry-page { padding: 26px 16px; }
+}
+
+.config-form [hidden], .config-workspace [hidden] { display: none !important; }
+.setup-stage { display: grid; min-width: 0; gap: 16px; margin: 0; padding: 0; border: 0; }
+.entry-form .setup-stage legend { padding: 0; margin: 0 0 13px; font-size: 15px; font-weight: 700; }
+.setup-stage legend span { margin-right: 8px; color: var(--link); font-variant-numeric: tabular-nums; }
+.entry-actions, .config-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.entry-actions .primary-button { width: auto; flex: 1; }
+.config-picker { margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--row-line); }
+.config-picker label { color: var(--muted); font-size: 13px; }
+.config-picker select { min-height: 40px; min-width: 0; max-width: 100%; padding: 6px 10px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--inset); color: var(--text); font: inherit; font-size: 14px; }
+.config-form input[readonly] { color: var(--muted); background: var(--inset); }
+.config-field .input-error { margin: 5px 0 0; color: var(--error); font-size: 13px; }
+.config-field input[aria-invalid="true"] { border-color: var(--error); }
+.config-reconnect { margin: 0 0 16px; padding: 16px; border: 1px solid var(--control-line); border-inline-start: 3px solid var(--link); border-radius: 8px; background: var(--inset); overflow-wrap: anywhere; }
+.config-reconnect h3 { margin: 0 0 8px; font-size: 16px; }
+.config-reconnect p { margin: 5px 0; color: var(--muted); font-size: 14px; }
+.config-reconnect a { color: var(--link); }

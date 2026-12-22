@@ -1,0 +1,54 @@
+.relay-form, .relay-fields, .relay-help, .relay-remove { margin-top: 16px; }
+.relay-fields label { display: block; font-size: 14px; font-weight: 600; }
+.relay-fields input { display: block; margin-top: 5px; }
+.relay-section-heading { padding-top: 22px; }
+.relay-help summary, .relay-row > summary { cursor: pointer; }
+.relay-help { font-size: 14px; line-height: 1.65; }
+.relay-help li + li { margin-top: 6px; }
+.relay-row { padding: 16px 0; border-bottom: 1px solid var(--row-line); }
+.relay-row > summary { overflow-wrap: anywhere; }
+.relay-row > summary span { display: block; padding-top: 3px; font-size: 13px; color: var(--muted); }
+.relay-remove { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; }
+.relay-file-note { margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.relay-endpoints { list-style: none; padding: 0; margin: 16px 0; }
+.relay-endpoints li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 10px 0; border-bottom: 1px solid var(--row-line); }
+.relay-code { overflow: auto; max-width: 100%; margin: 10px 0; padding: 12px; background: var(--inset); border-radius: 6px; font: 13px/1.6 ui-monospace, monospace; }
+.relay-tabs { flex-wrap: wrap; gap: 0 20px; }
+.relay-modes { display: grid; gap: 18px; margin-top: 20px; }
+.relay-mode + .relay-mode, .relay-lan-row { border-top: 1px solid var(--row-line); padding-top: 16px; }
+.relay-lan-row { margin-top: 18px; }
+.relay-edit { margin-top: 10px; }
+.relay-edit summary { cursor: pointer; font-size: 14px; color: var(--link); }
+.relay-connect { display: grid; gap: 4px; font-size: 14px; }
+.relay-connect span { color: var(--muted); font-size: 13px; }
+@media (max-width:680px){ .relay-tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 8px; } .relay-tabs a { text-align:center; } }
+
+.relay-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.relay-copy .secondary-button { min-height: 32px; padding: 4px 8px; font-size: 13px; }
+.relay-copy [data-copy-status]:empty { display: none; }
+.relay-workspace .relay-tabs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 22px; }
+.relay-inventory, .relay-inventory-action, .relay-card-title { display: flex; align-items: center; gap: 12px; }
+.relay-inventory { justify-content: space-between; flex-wrap: wrap; }
+.relay-inventory-action { flex-wrap: wrap; }
+.relay-inventory-action strong { font-size: 18px; }
+.relay-card-title > div { min-width: 0; }
+.relay-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.relay-path { display: flex; flex-direction: column; }
+.relay-checks { margin: 18px 0 0; padding: 0; font-size: 14px; }
+.relay-checks > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--row-line); }
+.relay-checks dt { color: var(--muted); }
+.relay-checks dd { margin: 0; }
+.relay-next { margin-top: auto; padding-top: 16px; }
+.relay-next svg { width: 16px; height: 16px; }
+.relay-empty, .relay-requirement { padding: 12px 0; margin: 14px 0 0; border-top: 1px solid var(--row-line); color: var(--muted); font-size: 14px; }
+.relay-detail-body { padding: 0 24px 20px; }
+.relay-row > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; }
+.relay-row > summary > span { padding: 0; }
+.relay-row > summary .relay-route-name { flex: 1 1 8em; font-weight: 650; font-size: 15px; color: var(--text); }
+.relay-row > summary .relay-route-path { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; flex: 3 1 16em; }
+.relay-row > summary .relay-edit-label { color: var(--link); }
+.relay-row > summary::-webkit-details-marker { display: none; }
+.relay-help summary { color: var(--link); }
+.relay-workspace [id] { scroll-margin-top: 14px; }
+@media (max-width: 820px){ .relay-paths { grid-template-columns: minmax(0,1fr); gap: 0; } }
+@media (max-width: 680px){ .relay-workspace .relay-tabs { gap: 0 14px; } .relay-row > summary .relay-route-path { flex-basis: 100%; order: 1; } .relay-detail-body { padding: 0 16px 16px; } }

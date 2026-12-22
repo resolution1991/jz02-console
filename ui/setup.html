@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0c0e">
+  <title>初始化设备 · JZ02V10</title>
+  <link rel="icon" href="/assets/icon.svg?v=5">
+  <link rel="stylesheet" href="/assets/style.css?v=5">
+  <link rel="stylesheet" href="/assets/forms.css?v=5">
+  <script src="/assets/settings.js?v=6" defer></script>
+</head>
+<body class="entry-page">
+  <main class="entry-frame entry-frame-setup" aria-labelledby="setup-title">
+    <div class="entry-brand">{{template "brand" .}}</div>
+    <section class="entry-card">
+      <header class="entry-heading">
+        <h1 id="setup-title">初始化设备</h1>
+        <p>使用部署时提供的令牌，创建这台设备唯一的 Web 管理账户。</p>
+      </header>
+      {{if .Error}}<p class="form-state form-error" role="alert">{{.Error}}</p>{{end}}
+      <form class="entry-form config-form" action="/setup" method="post" data-busy="正在创建账户…">
+        <fieldset class="setup-stage" id="setup-identity"><legend><span>1 / 2</span>填写设备令牌</legend>
+        <div class="config-field">
+          <label for="setup-token">初始化令牌</label>
+          <input id="setup-token" name="setup_token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_\-]{43}" maxlength="43" aria-describedby="setup-token-hint" data-reveal required>
+          <p class="form-hint" id="setup-token-hint">向部署人员获取 43 位初始化令牌。仅在首次创建账户时使用。</p>
+        </div>
+        <button type="button" class="primary-button" id="setup-next" hidden>继续设置账户</button>
+        </fieldset>
+        <fieldset class="setup-stage" id="setup-account"><legend><span>2 / 2</span>创建管理账户</legend>
+        <div class="config-field">
+          <label for="setup-username">管理用户名</label>
+          <input id="setup-username" name="username" type="text" value="{{.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" pattern="[A-Za-z][A-Za-z0-9_.\-]{2,31}" aria-describedby="setup-username-hint" required>
+          <p class="form-hint" id="setup-username-hint">3–32 位，以英文字母开头，可用数字、点、下划线和连字符。</p>
+        </div>
+        <div class="config-field">
+          <label for="setup-password">管理密码</label>
+          <input id="setup-password" name="password" type="password" autocomplete="new-password" aria-describedby="setup-password-hint" data-password="web" data-reveal required>
+          <p class="form-hint" id="setup-password-hint">至少 8 个字符，最多 128 个 UTF-8 字节，可使用单行密码短语。</p>
+        </div>
+        <div class="config-field">
+          <label for="setup-confirm">确认管理密码</label>
+          <input id="setup-confirm" name="confirm_password" type="password" autocomplete="new-password" data-match="setup-password" required>
+        </div>
+        <div class="entry-actions"><button type="button" class="secondary-button" id="setup-back" hidden>返回</button><button class="primary-button" type="submit">创建账户并登录</button></div>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

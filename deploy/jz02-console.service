@@ -1,0 +1,43 @@
+[Unit]
+Description=JZ02V10 Web Management Console
+Wants=jz02-config.socket jz02-proxy.socket
+After=NetworkManager.service jz02-config.socket jz02-proxy.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/local/libexec/jz02-console -listen-file ${CREDENTIALS_DIRECTORY}/listen -admin-state /var/lib/jz02-console/admin.json -setup-token-file ${CREDENTIALS_DIRECTORY}/setup-token -config-socket /run/jz02-config.sock -tls-cert ${CREDENTIALS_DIRECTORY}/server.crt -tls-key ${CREDENTIALS_DIRECTORY}/server.key
+LoadCredential=listen:/etc/jz02-console/listen
+LoadCredential=setup-token:/etc/jz02-console/setup-token
+LoadCredential=server.crt:/etc/jz02-console/server.crt
+LoadCredential=server.key:/etc/jz02-console/server.key
+Restart=on-failure
+RestartSec=4s
+Environment=GOMAXPROCS=2 GOMEMLIMIT=16MiB
+User=jz02-console
+Group=jz02-console
+StateDirectory=jz02-console
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+UMask=0077
+TasksMax=24
+LimitNOFILE=128
+MemoryMax=32M
+
+[Install]
+WantedBy=multi-user.target

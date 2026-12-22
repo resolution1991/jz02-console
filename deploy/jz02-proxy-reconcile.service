@@ -1,0 +1,15 @@
+[Unit]
+Description=Reconcile JZ02V10 proxy after network changes
+After=NetworkManager.service
+ConditionPathExists=|/var/lib/jz02-proxy/enabled
+ConditionPathExists=|/var/lib/jz02-proxy/mode.json
+ConditionPathExists=|/var/lib/jz02-proxy/.lan-transaction
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/jz02-proxy-lan.py reconcile
+TimeoutStartSec=68s
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

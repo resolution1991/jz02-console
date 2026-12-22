@@ -1,0 +1,32 @@
+{{define "relay-fields"}}
+<div class="relay-rule-fields" data-route-editor>
+  <div class="relay-preset-bar" data-preset-tools hidden>
+    <label class="settings-field"><span>服务预设</span>
+      <select data-route-preset>
+        <option value="">手动填写</option>
+        <option value="web" data-name="网页服务" data-entry="18080" data-target="80">网页服务 · HTTP</option>
+        <option value="https" data-name="HTTPS 服务" data-entry="10443" data-target="443">网页服务 · HTTPS</option>
+        <option value="nas" data-name="群晖 DSM" data-entry="15001" data-target="5001">群晖 NAS · DSM HTTPS</option>
+        <option value="rdp" data-name="Windows 远程桌面" data-entry="13389" data-target="3389">Windows 远程桌面 · RDP</option>
+        <option value="ssh" data-name="设备 SSH" data-entry="12222" data-target="22">其他设备 · SSH</option>
+      </select>
+    </label>
+    <button class="secondary-button" type="button" data-apply-preset disabled>套用预设</button>
+    <span class="form-hint relay-preset-note" data-preset-preview></span>
+  </div>
+  <div class="settings-grid relay-fields">
+    <label class="settings-field">服务名称<input name="name" type="text" maxlength="48" value="{{.Name}}" placeholder="例如：家庭相册" required></label>
+    <label class="settings-field">访客连接端口<input name="public_port" type="number" inputmode="numeric" min="1" max="65535" value="{{if .PublicPort}}{{.PublicPort}}{{end}}" required><small class="form-hint">访问入口时填写的 TCP 端口。</small></label>
+    <div class="settings-field relay-target-field">
+      <label>目标设备 IPv4<input name="target_ip" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" value="{{.TargetIP}}" required></label>
+      <small class="form-hint">填写运行服务的设备地址。JZ02 本机可填 127.0.0.1。</small>
+      <div class="relay-target-actions" data-preset-tools hidden>
+        <button type="button" data-use-local>填入本机地址</button>
+        <button type="button" data-use-peer>填写其他设备地址</button>
+      </div>
+    </div>
+    <label class="settings-field">目标服务端口<input name="target_port" type="number" inputmode="numeric" min="1" max="65535" value="{{if .TargetPort}}{{.TargetPort}}{{end}}" required><small class="form-hint">以目标应用实际监听的 TCP 端口为准。</small></label>
+  </div>
+  <p class="form-hint relay-entry-feedback" data-entry-feedback role="status" aria-live="polite"></p>
+</div>
+{{end}}

@@ -1,0 +1,25 @@
+{{define "module-directory"}}
+{{range .ModuleGroups}}
+<section class="section"><div class="section-head"><h2>{{.Title}}</h2></div>
+  {{range .Items}}<article class="module-item data-panel">
+    <div class="module-identity"><span class="module-symbol">{{template "icon" .Icon}}</span><div><h3><a href="{{.Href}}">{{.Title}}</a></h3><p>{{.Description}}</p></div></div>
+    {{$module := .}}{{with .Tabs}}<details class="module-destinations"><summary>相关操作</summary><nav class="module-tasks" aria-label="{{$module.Title}}功能">{{range .}}<a href="{{$module.Href}}?tab={{.Key}}">{{.Title}}{{template "icon" "right"}}</a>{{end}}</nav></details>{{end}}
+  </article>{{end}}
+</section>
+{{else}}<p class="data-panel empty-state">当前没有已注册的功能模块。</p>{{end}}
+<details class="section module-development"><summary>开发与扩展</summary><a class="action-link" href="/modules/docs/development"><span class="action-icon">{{template "icon" "book"}}</span><span><strong>模块开发指南</strong><small>注册模块、接入权限与配置存储</small></span>{{template "icon" "right"}}</a></details>
+{{end}}
+{{define "module-guide"}}
+<div class="guide-layout">
+  <nav aria-label="指南目录" class="guide-index"><a href="#registration">模块注册</a><a href="#requests">请求与存储</a><a href="#example">配置模块示例</a><a href="#integration">集成与测试</a></nav>
+  <div class="guide-article">
+    <section id="registration"><h2>模块注册</h2><p>在项目根目录新增 Go 文件，在 <code>init()</code> 中将 <code>Module</code> 加入 <code>registeredModules</code>。编译并启动管理台后，功能模块页会自动出现对应入口。</p>
+      <dl class="guide-facts"><div><dt>ID 和标题</dt><dd>ID 以小写字母开头，最长 48 个字符，可以使用小写字母、数字和连字符。标题面向操作者。ID 决定 <code>/modules/&lt;id&gt;</code> 路径。</dd></div><div><dt>页签入口</dt><dd>有多个工作区的模块可注册 <code>Tabs []ModuleTab</code>。每项的 <code>Key</code> 与 <code>Title</code> 决定目录里的入口和登录后可恢复的页签。</dd></div></dl>
+    </section>
+    <section id="requests"><h2>请求与存储</h2><p>GET 用于读取。POST 校验字段后再写入，以 303 跳转到读取页。管理台统一校验会话与同源，默认请求体上限为 16 KiB。模块可配置 <code>MaxPostBytes</code> 和 <code>Reauthenticate</code>。</p><p>小型配置可使用 <code>ModuleSettings[T]</code>。它在服务的状态目录中以 0600 权限原子写入 JSON 文件。对网络或系统配置的更改通过专用限权接口提交。</p></section>
+    <section id="example"><h2>配置模块示例</h2><p>将示例保存为 <code>module_host_note.go</code>，即可为管理台添加一个持久保存主机备注的模块。</p>
+      <details class="guide-example"><summary>查看 Go 源码</summary><div class="example-tools"><button class="secondary-button" id="copy-example" type="button" hidden>复制代码</button><span id="copy-result" role="status"></span></div><pre tabindex="0" aria-label="Go 示例代码"><code id="module-example">{{.ModuleExample}}</code></pre></details>
+    </section>
+    <section id="integration"><h2>集成与测试</h2><ol><li>为字段设置类型、默认值和验证规则。修改已有配置时，覆盖旧版数据的读取或迁移。</li><li>执行 <code>go test ./...</code>，验证登录、合法提交、字段错误、重新打开页面和服务重启后的读取。</li><li>交叉编译 Linux ARM64 程序，部署后从功能模块页进入，复核读取和保存结果。</li></ol></section>
+  </div>
+</div>{{end}}

@@ -1,0 +1,17 @@
+#!/bin/sh
+# NetworkManager's regular dispatcher events run asynchronously.
+[ -f /var/lib/jz02-proxy/enabled ] || [ -f /var/lib/jz02-proxy/mode.json ] ||
+    [ -f /var/lib/jz02-proxy/.lan-transaction ] || exit 0
+
+case "$2" in
+    connectivity-change) ;;
+    up|down|dhcp4-change|reapply)
+        case "$1" in
+            wlan0|wwan0|wwan0qmi0) ;;
+            *) exit 0 ;;
+        esac
+        ;;
+    *) exit 0 ;;
+esac
+
+exec /usr/bin/systemctl --no-block start jz02-proxy-reconcile.service

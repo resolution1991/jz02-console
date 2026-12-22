@@ -1,0 +1,23 @@
+[Unit]
+Description=JZ02 radio uplink management request
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/jz02-relay-link.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/jz02-relay /var/lib/jz02-proxy /run /etc/NetworkManager/system-connections
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RuntimeMaxSec=140s
+TasksMax=20
+MemoryMax=80M

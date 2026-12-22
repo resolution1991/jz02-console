@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0c0e">
+  <title>管理台登录 · JZ02V10</title>
+  <link rel="icon" href="/assets/icon.svg?v=5">
+  <link rel="stylesheet" href="/assets/style.css?v=5">
+  <link rel="stylesheet" href="/assets/forms.css?v=5">
+  <script src="/assets/settings.js?v=6" defer></script>
+</head>
+<body class="entry-page">
+  <main class="entry-frame" aria-labelledby="login-title">
+    <div class="entry-brand">{{template "brand" .}}</div>
+    <section class="entry-card">
+      <header class="entry-heading">
+        <h1 id="login-title">管理台登录</h1>
+        <p>{{if and .ReturnTo (ne .ReturnTo "/")}}登录后将继续访问刚才打开的管理页面。{{else}}使用这台设备的 Web 管理账户登录。{{end}}</p>
+      </header>
+      {{if .Notice}}<p class="form-state form-success" role="status">{{.Notice}}</p>{{end}}
+      {{if .Error}}<p class="form-state form-error" role="alert">{{.Error}}</p>{{end}}
+      <form class="entry-form config-form" action="/login" method="post" data-busy="正在登录…">
+        {{with .ReturnTo}}<input type="hidden" name="next" value="{{.}}">{{end}}
+        <div class="config-field">
+          <label for="username">用户名</label>
+          <input id="username" name="username" type="text" value="{{.Username}}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="config-field">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" data-reveal required>
+        </div>
+        <button class="primary-button" type="submit">登录</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

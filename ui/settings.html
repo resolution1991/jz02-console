@@ -1,0 +1,159 @@
+{{define "settings-workspace"}}
+<div class="config-workspace">
+  {{if and .Error (not .Settings.Draft.Section)}}<p class="form-state form-error" role="alert">{{.Error}}</p>{{end}}
+  {{if or .Notice .ReconnectURL}}
+  <div class="form-state form-success" role="status">
+    {{with .Notice}}<p>{{.}}</p>{{end}}
+    {{with .ReconnectURL}}<p>连接热点后，<a href="{{.}}">打开新的管理地址 <bdi>{{.}}</bdi></a></p>{{end}}
+  </div>
+  {{end}}
+  {{if not .Settings.Available}}
+  <div class="config-unavailable" role="status"><span>热点与 SSH 配置暂时无法读取。</span><a href="/settings">重新读取</a></div>
+  {{end}}
+  <section id="wifi-reconnect" class="config-reconnect" role="status" tabindex="-1" hidden>
+    <h3 id="wifi-progress"></h3>
+    <p id="wifi-reconnect-instructions"></p>
+    <p><span id="wifi-address-label">拟用管理地址</span>　<a id="wifi-target" target="_blank" rel="noopener"></a></p>
+    <p>备用 USB RNDIS 入口　<a href="https://192.168.68.1:8443/">https://192.168.68.1:8443/</a></p>
+    <div class="entry-actions"><a id="wifi-read-again" href="/settings?section=wifi#wifi">重新读取热点配置</a><button class="secondary-button" type="button" id="wifi-dismiss">收起提示</button></div>
+  </section>
+  <div class="config-list">
+    <details class="config-item" id="wifi" name="config-section"{{if eq .Settings.Draft.Section "wifi"}} open{{end}}>
+      <summary>
+        <span class="config-kind" aria-hidden="true">{{template "icon" "wifi"}}</span>
+        <span class="config-label"><strong>Wi-Fi 热点</strong><span id="wifi-saved-summary">{{if .Settings.Available}}{{.Settings.WiFiSSID}}<span class="config-separator"> / </span><bdi>{{.Settings.WiFiGateway}}</bdi>{{else}}设置服务不可用{{end}}</span></span>
+        <span class="config-chevron" aria-hidden="true"></span>
+      </summary>
+      <form class="config-form" action="/settings" method="post" data-review="wifi" data-busy="正在应用热点配置…">
+        <input type="hidden" name="op" value="wifi">
+        {{if and .Error (eq .Settings.Draft.Section "wifi")}}{{template "config-error" .}}{{end}}
+        <fieldset{{if not .Settings.Available}} disabled{{end}}>
+          <legend class="visually-hidden">修改 Wi-Fi 热点</legend>
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="wifi-ssid">热点名称</label>
+              <input id="wifi-ssid" data-current="{{.Settings.WiFiSSID}}" name="ssid" type="text" value="{{if eq .Settings.Draft.Section "wifi"}}{{.Settings.Draft.SSID}}{{else}}{{.Settings.WiFiSSID}}{{end}}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" aria-describedby="wifi-ssid-hint" required>
+              <p id="wifi-ssid-hint" class="form-hint">最多 32 个 UTF-8 字节，汉字通常占 3 个字节。</p>
+            </div>
+            <div class="config-field">
+              <label for="wifi-gateway">热点网关</label>
+              <input id="wifi-gateway" data-current="{{.Settings.WiFiGateway}}" name="gateway" type="text" value="{{if eq .Settings.Draft.Section "wifi"}}{{.Settings.Draft.Gateway}}{{else}}{{.Settings.WiFiGateway}}{{end}}" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="wifi-gateway-hint" required>
+              <p id="wifi-gateway-hint" class="form-hint">私有 IPv4 地址，子网固定为 /24，须避开 USB 网段和现有路由。</p>
+            </div>
+            <div class="config-field">
+              <label for="wifi-password">新热点密码 <span>可选</span></label>
+              <input id="wifi-password" name="password" type="password" autocomplete="section-hotspot new-password" aria-describedby="wifi-password-hint" data-password="wifi" data-reveal>
+              <p id="wifi-password-hint" class="form-hint">留空沿用现有密码。可用 8–63 个可打印 ASCII 字符或 64 位十六进制密钥。</p>
+            </div>
+            <div class="config-field">
+              <label for="wifi-current">当前 Web 管理密码</label>
+              <input id="wifi-current" name="current_password" type="password" autocomplete="section-hotspot-admin current-password" required>
+            </div>
+          </div>
+          <div class="config-note">
+            <strong>保存后需重新连接热点</strong>
+            <p>若管理页面断开，请连接新热点并访问新网关的 8443 端口。支持 USB RNDIS 的终端也可访问 <a href="https://192.168.68.1:8443/">192.168.68.1:8443</a>。</p>
+          </div>
+          <noscript><p class="form-hint">提交后立即保存，请先核对上方项目和影响。</p></noscript>
+          <button class="primary-button" type="submit">保存热点配置</button>
+        </fieldset>
+      </form>
+      {{if .Navigation.HasRelay}}<p class="config-related">JZ02 只有一张 Wi-Fi 网卡。要连接上游路由器并转发服务，请在<a href="/modules/port-relay?tab=uplink">上网方式</a>选择路由器 Wi-Fi。切换后热点会断开，可使用 USB RNDIS 管理入口。</p>{{else if .Navigation.HasProxy}}<p class="config-related">要连接路由器 Wi-Fi，请前往<a href="/modules/lte-proxy?tab=overview#proxy-mode">网络代理的连接模式设置</a>。</p>{{end}}
+    </details>
+
+    <details class="config-item" id="ssh" name="config-section"{{if eq .Settings.Draft.Section "ssh"}} open{{end}}>
+      <summary>
+        <span class="config-kind" aria-hidden="true">{{template "config-terminal-icon"}}</span>
+        <span class="config-label"><strong>SSH 登录</strong><span>{{if .Settings.Available}}当前账户 <bdi>{{.Settings.SSHUsername}}</bdi>{{else}}设置服务不可用{{end}}</span></span>
+        <span class="config-chevron" aria-hidden="true"></span>
+      </summary>
+      <form class="config-form" action="/settings" method="post" data-review="ssh" data-busy="正在保存 SSH 配置…">
+        <input type="hidden" name="op" value="ssh">
+        {{if and .Error (eq .Settings.Draft.Section "ssh")}}{{template "config-error" .}}{{end}}
+        <fieldset{{if not .Settings.Available}} disabled{{end}}>
+          <legend class="visually-hidden">修改 SSH 登录</legend>
+          <div class="config-picker" hidden><label for="ssh-action">要执行的操作</label>
+            <select id="ssh-action">{{if ne .Settings.SSHUsername "root"}}<option value="current">更新当前专用账户密码</option>{{end}}<option value="root">更新 root 密码</option><option value="new">{{if eq .Settings.SSHUsername "root"}}创建{{else}}替换{{end}}专用 SSH 账户</option></select>
+          </div>
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="ssh-username">SSH 用户名</label>
+              <input id="ssh-username" name="username" type="text" value="{{if eq .Settings.Draft.Section "ssh"}}{{.Settings.Draft.Username}}{{else}}{{.Settings.SSHUsername}}{{end}}" data-current="{{.Settings.SSHUsername}}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="31" pattern="[a-z][a-z0-9_\-]{0,30}" aria-describedby="ssh-username-hint" required>
+              <p id="ssh-username-hint" class="form-hint">小写字母开头，最多 31 位，可用数字、下划线和连字符。</p>
+            </div>
+            <div class="config-field">
+              <label for="ssh-current">当前 Web 管理密码</label>
+              <input id="ssh-current" name="current_password" type="password" autocomplete="section-ssh-admin current-password" required>
+            </div>
+            <div class="config-field">
+              <label for="ssh-password">新 SSH 密码</label>
+              <input id="ssh-password" name="password" type="password" autocomplete="section-ssh new-password" data-password="ssh" aria-describedby="ssh-password-hint" data-reveal required>
+              <p id="ssh-password-hint" class="form-hint">12–128 个 UTF-8 字节，不能包含冒号或控制字符。</p>
+            </div>
+            <div class="config-field">
+              <label for="ssh-confirm">确认新 SSH 密码</label>
+              <input id="ssh-confirm" name="confirm_password" type="password" autocomplete="section-ssh new-password" data-match="ssh-password" required>
+            </div>
+          </div>
+          <div class="config-note">
+            <strong>账户变更的影响</strong>
+            <p id="ssh-effect">填写 root 会更新 root 密码。填写新的专用账户名会创建无 sudo 权限的账户，并锁定旧专用账户，家目录保留。</p>
+          </div>
+          <noscript><p class="form-hint">提交后立即保存，请先核对上方项目和影响。</p></noscript>
+          <button class="primary-button" type="submit">保存 SSH 配置</button>
+        </fieldset>
+      </form>
+    </details>
+
+    <details class="config-item" id="admin" name="config-section"{{if eq .Settings.Draft.Section "admin"}} open{{end}}>
+      <summary>
+        <span class="config-kind" aria-hidden="true">{{template "config-user-icon"}}</span>
+        <span class="config-label"><strong>Web 管理账户</strong><span>当前账户 <bdi>{{.Settings.AdminUsername}}</bdi>{{if not .Settings.AdminWritable}} · 只读{{end}}</span></span>
+        <span class="config-chevron" aria-hidden="true"></span>
+      </summary>
+      <form class="config-form" action="/settings" method="post" data-review="admin" data-busy="正在保存管理账户…">
+        <input type="hidden" name="op" value="admin">
+        {{if and .Error (eq .Settings.Draft.Section "admin")}}{{template "config-error" .}}{{end}}
+        {{if not .Settings.AdminWritable}}<p class="config-unavailable">当前部署未启用 Web 管理账户保存。</p>{{end}}
+        <fieldset{{if not .Settings.AdminWritable}} disabled{{end}}>
+          <legend class="visually-hidden">修改 Web 管理账户</legend>
+          <div class="config-picker" hidden><label for="admin-action">要修改的内容</label>
+            <select id="admin-action" name="edit_mode" data-mode="{{.Settings.Draft.AdminAction}}"><option value="username">用户名</option><option value="password">管理密码</option><option value="both">用户名和管理密码</option></select>
+          </div>
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="admin-username">Web 用户名</label>
+              <input id="admin-username" name="username" type="text" value="{{if eq .Settings.Draft.Section "admin"}}{{.Settings.Draft.Username}}{{else}}{{.Settings.AdminUsername}}{{end}}" data-current="{{.Settings.AdminUsername}}" autocomplete="section-web username" autocapitalize="none" spellcheck="false" maxlength="32" pattern="[A-Za-z][A-Za-z0-9_.\-]{2,31}" aria-describedby="admin-name-hint" required>
+              <p id="admin-name-hint" class="form-hint">3–32 位，以英文字母开头，可用数字、点、下划线和连字符。</p>
+            </div>
+            <div class="config-field">
+              <label for="admin-current">当前 Web 管理密码</label>
+              <input id="admin-current" name="current_password" type="password" autocomplete="section-web current-password" required>
+            </div>
+            <div class="config-field">
+              <label for="admin-password">新 Web 管理密码 <span>可选</span></label>
+              <input id="admin-password" name="password" type="password" autocomplete="section-web new-password" data-password="web" aria-describedby="admin-password-hint" data-reveal>
+              <p id="admin-password-hint" class="form-hint">使用单行密码，至少 8 个字符，最多 128 个 UTF-8 字节。只改用户名时，两处新密码均可留空。</p>
+            </div>
+            <div class="config-field">
+              <label for="admin-confirm">确认新 Web 管理密码</label>
+              <input id="admin-confirm" name="confirm_password" type="password" autocomplete="section-web new-password" data-match="admin-password">
+            </div>
+          </div>
+          <div class="config-note"><strong>其他设备需要重新登录</strong><p>保存后，其他管理台会话将失效。请使用更新后的用户名和密码登录。</p></div>
+          <noscript><p class="form-hint">提交后立即保存，请先核对上方项目和影响。</p></noscript>
+          <button class="primary-button" type="submit">保存 Web 账户</button>
+        </fieldset>
+      </form>
+    </details>
+  </div>
+  <dialog class="config-review" id="config-review" aria-labelledby="review-title" aria-describedby="review-body">
+    <h2 id="review-title">核对变更</h2>
+    <p id="review-body"></p>
+    <form method="dialog"><button class="secondary-button" value="cancel" autofocus>返回修改</button><button class="primary-button" value="save">确认保存</button></form>
+  </dialog>
+</div>
+{{end}}
+{{define "config-error"}}<p class="form-state form-error" role="alert">{{.Error}} 本次提交的密码已清除。</p>{{end}}
+{{define "config-terminal-icon"}}<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>{{end}}
+{{define "config-user-icon"}}<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5.2 20v-1.2A6 6 0 0 1 11.2 13h1.6a6 6 0 0 1 6 5.8V20"/></svg>{{end}}

@@ -1,0 +1,33 @@
+{{define "relay-public"}}
+{{if not .State.Configured}}<p class="form-state">公网多端口访问需要一台可管理的公网网关。暂时没有网关时，可以先<a href="/modules/port-relay?tab=lan">在局域网内使用映射</a>，也可以<a href="/modules/sakurafrp?tab=config">通过普通隧道发布单个服务</a>。</p>{{end}}
+<section class="data-panel px-panel"><div class="px-heading"><div><h2>SakuraFrp 隧道</h2><p class="form-hint">在 SakuraFrp 创建普通 TCP 隧道，将本地目标设为 <code>127.0.0.1:17443</code>，再将隧道 ID 保存到本机客户端。</p></div>
+<span class="px-status{{if .Sakura}}{{if eq .Sakura.Active "active"}} px-ok{{end}}{{end}}">{{with .Sakura}}客户端{{.ActiveLabel}}{{else}}客户端状态未知{{end}}</span></div>
+<div class="px-actions"><a class="secondary-button" href="/modules/sakurafrp?tab=config">配置隧道客户端</a><a class="text-link" href="/modules/sakurafrp?tab=logs">查看连接日志</a></div></section>
+<section class="data-panel px-panel" id="gateway"><div class="px-heading"><div><h2>连接公网网关</h2><p class="form-hint">使用一台有公网地址的 Linux 主机。访客连接网关，网关通过隧道将请求转到 JZ02。</p></div><span class="px-status">{{if .State.Configured}}已保存网关{{else}}待配置{{end}}</span></div>
+{{if not .Routes}}<div class="relay-requirement">保存网关前需要至少一条共享服务映射。 <a href="/modules/port-relay?tab=routes&amp;next=setup#new-route">添加第一条映射</a></div>{{else if not .State.Configured}}<p class="relay-file-note">保存后沿用已有的 {{len .Routes}} 条服务映射。</p>{{end}}
+<form action="/modules/port-relay" method="post" class="relay-form">{{template "relay-seal" .}}<input type="hidden" name="action" value="setup">
+<div class="settings-grid relay-fields">
+<label class="settings-field">公网网关地址<input name="gateway_host" required value="{{.Setup.GatewayHost}}" maxlength="253" placeholder="gateway.example.com" spellcheck="false"><small class="form-hint">访客连接的域名或 IPv4 地址。</small></label>
+<label class="settings-field">网关 SSH 公钥<input name="public_key" required value="{{.Setup.PublicKey}}" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="ssh-ed25519 AAAA…"><small class="form-hint">从公网网关复制 Ed25519 公钥。私钥保存在网关。</small></label>
+<label class="settings-field">SakuraFrp 节点地址<input name="node_host" required value="{{.Setup.NodeHost}}" maxlength="253" placeholder="节点域名或 IPv4" spellcheck="false"><small class="form-hint">填写该隧道的公网连接地址。</small></label>
+<label class="settings-field">SakuraFrp 节点端口<input name="node_port" required type="number" min="1" max="65535" value="{{if .Setup.NodePort}}{{.Setup.NodePort}}{{end}}"></label></div>
+<div class="px-actions"><button class="primary-button" type="submit"{{if not .Routes}} disabled{{end}}>保存网关设置</button></div></form>
+<details class="relay-help"><summary>在公网网关生成公钥</summary><p>在 Debian 或 Ubuntu 网关以 root 执行，复制最后输出的公钥。</p>
+<pre class="relay-code" tabindex="0"><code>getent passwd jz02-relay-edge &gt;/dev/null || useradd --system --user-group --no-create-home --shell /usr/sbin/nologin jz02-relay-edge
+install -d -m 0750 -o root -g jz02-relay-edge /etc/jz02-port-relay
+key=/etc/jz02-port-relay/id_ed25519
+if [ ! -e "$key" ]; then
+  ssh-keygen -q -t ed25519 -N '' -f "$key"
+fi
+chown jz02-relay-edge:jz02-relay-edge "$key"
+chmod 0600 "$key"
+ssh-keygen -y -f "$key"</code></pre></details></section>
+{{if .State.Configured}}
+<section class="data-panel px-panel" id="edge-service"><div class="px-heading"><div><h2>本机转发服务</h2><p class="form-hint">通过 <code>127.0.0.1:17443</code> 接收网关的 SSH 转发连接。开机启动{{if .State.Enabled}}已开启{{else}}已关闭{{end}}。</p></div><span class="px-status{{if eq .State.Active "active"}} px-ok{{end}}">{{.ActiveLabel}}</span></div>
+<div class="px-actions"><form method="post" action="/modules/port-relay">{{template "relay-seal" .}}{{if .Busy}}<button class="secondary-button" name="action" value="stop">停止本机转发</button>{{else}}<button class="primary-button" name="action" value="start">启动本机转发</button>{{end}}</form>
+<form method="post" action="/modules/port-relay">{{template "relay-seal" .}}{{if .State.Enabled}}<button class="secondary-button" name="action" value="disable">关闭开机启动</button>{{else}}<button class="secondary-button" name="action" value="enable">开启开机启动</button>{{end}}</form></div></section>
+<section class="data-panel px-panel" id="edge-files"><h2>部署到公网网关</h2><p class="form-hint">下载配置到公网主机。更改映射后需更新 SSH 配置并重启网关服务。</p><div class="px-actions"><a class="secondary-button" download href="/modules/port-relay?file=ssh-config">下载 ssh_config</a><a class="secondary-button" download href="/modules/port-relay?file=known_hosts">下载 known_hosts</a><a class="secondary-button" download href="/modules/port-relay?file=systemd">下载 systemd 单元</a></div>
+<details class="relay-help"><summary>安装文件、启动并验证公网入口</summary><ol><li>网关需安装 OpenSSH 客户端和 systemd。将 <code>ssh_config</code>、<code>known_hosts</code> 放到 <code>/etc/jz02-port-relay/</code>，使网关服务账户可读。将单元文件放到 <code>/etc/systemd/system/</code>。</li><li>首次部署执行 <code>systemctl daemon-reload</code> 和 <code>systemctl enable --now jz02-port-relay-edge</code>。更新 SSH 配置后执行 <code>systemctl restart jz02-port-relay-edge</code>。</li><li>在公网网关的安全组及防火墙中放行映射的 TCP 端口，再从外网连接下列地址核验。</li></ol></details></section>
+<section class="data-panel px-panel" id="public-addresses"><div class="px-heading"><div><h2>公网访客地址</h2><p class="form-hint">地址来自已保存的网关配置。请从外网验证网关、隧道及目标服务是否连通。</p></div><a class="text-link" href="/modules/port-relay?tab=routes">编辑服务映射</a></div>
+<ul class="relay-endpoints">{{range .Routes}}<li><strong>{{.Name}}</strong><div class="relay-copy"><code data-endpoint>{{$.State.Config.GatewayHost}}:{{.PublicPort}}</code><button class="secondary-button" type="button" data-copy-address aria-label="复制 {{.Name}} 的公网地址" hidden>复制地址</button><span data-copy-status role="status"></span></div></li>{{end}}</ul></section>
+<details class="data-panel px-panel px-fold"><summary>清除公网网关设置</summary><form action="/modules/port-relay" method="post">{{template "relay-seal" .}}<input type="hidden" name="action" value="clear"><label><input name="confirm" type="checkbox" required value="1"> 确认停止本机公网转发、关闭自启并清除网关设置。保留共享服务映射。</label><div class="px-actions"><button class="secondary-button">清除网关设置</button></div></form></details>{{end}}{{end}}

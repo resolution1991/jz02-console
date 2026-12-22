@@ -1,0 +1,40 @@
+[Unit]
+Description=JZ02 automatic status lights
+Requires=jz02-led.socket
+After=jz02-led.socket dbus.service
+Before=jz02-console.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/libexec/jz02-indicators
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=6s
+Environment=GOMAXPROCS=1 GOMEMLIMIT=10MiB
+User=root
+Group=jz02-console
+RuntimeDirectory=jz02-indicators
+RuntimeDirectoryMode=0750
+UMask=0027
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+TasksMax=16
+MemoryMax=24M
+LimitNOFILE=64
+
+[Install]
+WantedBy=multi-user.target

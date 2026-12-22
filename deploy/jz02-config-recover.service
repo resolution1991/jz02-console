@@ -1,0 +1,14 @@
+[Unit]
+Description=Recover an interrupted JZ02V10 hotspot configuration
+ConditionPathExists=/etc/jz02-console/.wifi-transaction
+Before=NetworkManager.service jz02-console.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/jz02-config-broker.py --recover
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

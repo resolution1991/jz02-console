@@ -1,0 +1,37 @@
+{{define "section-title"}}{{if eq .Page "overview"}}系统概览{{else if eq .Page "network"}}网络诊断{{else if eq .Page "services"}}系统服务{{else if eq .Page "settings"}}系统配置{{else if eq .Page "guide"}}模块开发指南{{else}}功能模块{{end}}{{end}}
+{{define "current-page"}}{{if eq .Page "network"}}/network{{else if eq .Page "services"}}/services{{else}}/{{end}}{{end}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0c0e">
+  <title>{{template "section-title" .}} · JZ02V10</title>
+  <link rel="icon" href="/assets/icon.svg?v=5" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css?v=5">
+  {{if eq .Page "settings"}}<link rel="stylesheet" href="/assets/forms.css?v=5"><script src="/assets/settings.js?v=6" defer></script>
+  {{else if or (eq .Page "modules") (eq .Page "guide")}}<link rel="stylesheet" href="/assets/modules.css?v=6">{{if eq .Page "guide"}}<script src="/assets/guide.js?v=5" defer></script>{{end}}
+  {{else}}<link rel="stylesheet" href="/assets/device.css?v=6">{{end}}
+  {{if eq .Page "services"}}<script src="/assets/services.js?v=5" defer></script>{{end}}
+  {{if or (eq .Page "network") (eq .Page "services")}}<script src="/assets/device.js?v=5" defer></script>{{end}}
+</head>
+<body>
+<a class="skip-link" href="#content">跳至正文</a>
+<div class="console-shell">
+  {{template "navigation" .Navigation}}
+  <main class="workspace" id="content" tabindex="-1"><div class="workspace-inner">
+    {{if eq .Page "guide"}}<a class="guide-back" href="/modules">‹ 返回功能目录</a>{{end}}
+    <header class="page-header">
+      <div><h1>{{template "section-title" .}}</h1>
+        <p class="page-subtitle">{{if eq .Page "overview"}}查看设备当前的上网方式，选择要配置的访问场景。{{else if eq .Page "network"}}检查默认路由、网络接口与可用的管理地址。{{else if eq .Page "services"}}查看 systemd 正在运行或已失败的服务。{{else if eq .Page "settings"}}管理热点、SSH 登录和 Web 管理账户。{{else if eq .Page "guide"}}将设备功能注册到管理台，并接入认证、配置存储与测试。{{else}}按用途找到设置入口，也可以展开单个工具的全部功能。{{end}}</p>
+      </div>
+      {{with .Data.SampleTime}}<div class="header-tools"><span class="sample-time">采样于 <time>{{.}}</time></span><a class="secondary-button refresh" href="{{template "current-page" $}}">{{template "icon" "refresh"}}刷新</a></div>{{end}}
+      {{if eq .Page "guide"}}<a class="secondary-button" href="/modules/development.md" download="module-development.md">下载 Markdown</a>{{end}}
+    </header>
+    {{if eq .Page "overview"}}{{template "overview-workspace" .}}
+    {{else if eq .Page "network"}}{{template "network-workspace" .}}
+    {{else if eq .Page "services"}}{{template "services-workspace" .}}
+    {{else if eq .Page "settings"}}{{template "settings-workspace" .}}
+    {{else if eq .Page "guide"}}{{template "module-guide" .}}
+    {{else}}{{template "module-directory" .}}{{end}}
+  </div></main>
+</div></body></html>

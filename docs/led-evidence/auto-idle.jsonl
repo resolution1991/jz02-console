@@ -1,0 +1,4 @@
+{"active": {"source": "auto-hotspot", "priority": 4, "remaining_ms": 104063, "effect": "steady", "period_ms": 0, "brightness": 100, "colors": ["FFFF00"]}, "levels": [1, 1, 0]}
+{"unit": "jz02-indicators", "elapsed_ms": 96001, "cpu_usec": 65893, "cpu_pct": 0.06864, "rss_kib": 6484}
+{"unit": "jz02-led", "elapsed_ms": 96001, "cpu_usec": 1013, "cpu_pct": 0.00106, "rss_kib": 88}
+{"active": {"source": "auto-hotspot", "priority": 4, "remaining_ms": 69531, "effect": "steady", "period_ms": 0, "brightness": 100, "colors": ["FFFF00"]}, "levels": [1, 1, 0]}

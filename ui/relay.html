@@ -1,0 +1,48 @@
+{{define "relay-seal"}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="revision" value="{{.State.Revision}}">{{end}}
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e0c0e">
+<title>{{if eq .Tab "uplink"}}上网方式{{else}}服务发布{{end}} · JZ02V10</title><link rel="icon" href="/assets/icon.svg?v=5">
+<link rel="stylesheet" href="/assets/style.css?v=5"><link rel="stylesheet" href="/assets/proxy.css?v=5"><link rel="stylesheet" href="/assets/relay.css?v=5"><link rel="stylesheet" href="/assets/relay_presets.css?v=1">
+<script defer src="/assets/relay.js?v=1"></script><script defer src="/assets/relay_presets.js?v=1"></script></head><body>
+<a class="skip-link" href="#content">跳转到主要内容</a><div class="console-shell">{{template "navigation" .Navigation}}
+<main class="workspace" id="content" tabindex="-1"><div class="workspace-inner proxy-workspace relay-workspace">
+<header class="page-header"><div>{{if eq .Tab "uplink"}}<h1>上网方式</h1><p class="page-subtitle">通过 SIM 蜂窝或上游 Wi-Fi 上网，并查看设备实际使用的出口。</p>{{else}}<h1>服务发布</h1><p class="page-subtitle">将本机或内网的 TCP 服务提供给同网设备或公网访客。</p>{{end}}</div><a class="secondary-button" href="/modules/port-relay?tab={{.Tab}}">{{template "icon" "refresh"}}刷新状态</a></header>
+<nav class="px-tabs relay-tabs" aria-label="服务发布">{{range .Tabs}}<a href="/modules/port-relay?tab={{.Key}}"{{if eq $.Tab .Key}} aria-current="page"{{end}}>{{.Title}}</a>{{end}}</nav>
+{{with .Error}}<p class="form-state form-error" role="alert">{{.}}{{if $.ProxyConflict}} <a href="/modules/lte-proxy?tab=overview#proxy-state-title">管理网络代理</a> · <a href="/network">查看 USB 管理入口</a>{{end}}</p>{{end}}
+{{with .Notice}}<p class="form-state form-success" role="status">{{.}}</p>{{end}}
+{{if eq .Tab "overview"}}{{template "relay-overview" .}}
+{{else if eq .Tab "uplink"}}{{template "relay-uplink" .}}
+{{else if .State.OK}}{{if eq .Tab "lan"}}{{template "relay-lan" .}}{{else if eq .Tab "setup"}}{{template "relay-public" .}}{{else}}{{template "relay-routes" .}}{{end}}
+{{else}}<section class="data-panel px-panel"><h2>服务发布状态暂不可用</h2><p class="form-hint">检查本机转发服务后刷新此页。</p><div class="px-actions"><a class="secondary-button" href="/services">检查系统服务</a>{{if eq .Tab "setup"}}<a class="secondary-button" href="/modules/sakurafrp">查看 SakuraFrp 客户端</a>{{end}}</div></section>{{end}}
+</div></main></div></body></html>
+{{define "relay-overview"}}
+<section class="data-panel px-panel relay-inventory">
+<div class="relay-card-title"><span class="action-icon">{{template "icon" "port"}}</span><div><h2>服务映射</h2><p class="form-hint">{{if not .State.OK}}暂时无法读取共享映射。{{else if .Routes}}局域网和公网共用这一份监听端口与目标地址。{{else}}先添加一个 TCP 服务，填写监听端口和实际目标地址。{{end}}</p></div></div>
+<div class="relay-inventory-action">{{if .State.OK}}<strong>{{.MapCount}}</strong><a class="secondary-button" href="/modules/port-relay?tab=routes{{if not .Routes}}#new-route{{end}}">{{if .Routes}}管理映射{{else}}添加服务映射{{end}}</a>{{else}}<a class="secondary-button" href="/services">检查系统服务</a>{{end}}</div>
+</section>
+<div class="relay-paths">
+<section class="data-panel px-panel relay-path"><div class="relay-card-title"><span class="action-icon">{{template "icon" "wifi"}}</span><div><h2>局域网访问</h2><p class="form-hint">让同一上游 Wi-Fi 的设备连接 JZ02。</p></div></div>
+<dl class="relay-checks"><div><dt>上游 Wi-Fi</dt><dd>{{with .State.Link}}{{if .SSID}}{{.SSID}}{{else if .SavedSSID}}已保存 {{.SavedSSID}}{{if eq .ActiveMode "lte"}}，尚未连接{{else}}，连接状态待确认{{end}}{{else}}尚未设置{{end}}{{else}}状态未知 · <a href="/modules/port-relay?tab=uplink">检查上联</a>{{end}}</dd></div>
+<div><dt>网络授权</dt><dd>{{with .State.LAN}}{{.AuthorizationLabel}}{{else}}状态未知{{end}}</dd></div>
+<div><dt>本机监听</dt><dd>{{with .State.LAN}}{{.PhaseLabel}}{{with .ListeningAddress}} · <code>{{.}}</code>{{end}}{{else}}状态未知{{end}}</dd></div></dl>
+<div class="relay-next">{{with .LANNext}}<a class="secondary-button" href="{{.Href}}">{{.Label}}{{template "icon" "right"}}</a>{{end}}</div></section>
+<section class="data-panel px-panel relay-path"><div class="relay-card-title"><span class="action-icon">{{template "icon" "antenna"}}</span><div><h2>公网访问</h2><p class="form-hint">由自有公网 Linux 网关经 SakuraFrp 转发。</p></div></div>
+<dl class="relay-checks"><div><dt>SakuraFrp 客户端</dt><dd>{{with .Sakura}}{{if .Configured}}{{.ActiveLabel}}{{else}}尚未配置{{end}}{{else}}状态未知 · <a href="/modules/sakurafrp">检查客户端</a>{{end}}</dd></div>
+<div><dt>公网网关</dt><dd>{{if not .State.OK}}配置未知{{else if .State.Configured}}已配置 · {{.State.Config.GatewayHost}}{{else}}尚未配置{{end}}</dd></div>
+<div><dt>本机转发</dt><dd>{{if .State.OK}}{{.ActiveLabel}}{{else}}状态未知{{end}}</dd></div></dl>
+<div class="relay-next">{{with .PublicNext}}<a class="secondary-button" href="{{.Href}}">{{.Label}}{{template "icon" "right"}}</a>{{end}}</div></section>
+</div>
+{{end}}
+
+{{define "relay-routes"}}
+{{$v := .}}{{if .State.LAN}}
+<section class="data-panel px-panel" data-lan-protected="{{or .State.LAN.Enabled .State.LAN.Busy}}" data-relay-local-ip="{{.State.LAN.ListeningAddress}}">
+<div class="px-heading"><div><h2>共享服务映射</h2><p class="form-hint">监听端口决定访客连接哪里，目标地址决定连接转给哪个服务。</p></div><span class="px-status">{{.MapCount}}</span></div>
+{{range .Routes}}<details class="relay-row" data-saved-port="{{.PublicPort}}"{{if eq $v.EditPort .PublicPort}} open{{end}}><summary><span class="relay-route-name">{{.Name}}</span><span class="relay-route-path"><code>TCP {{.PublicPort}}</code><span aria-label="转到">→</span><code>{{.TargetIP}}:{{.TargetPort}}</code></span><span class="relay-edit-label">编辑</span></summary>
+<form action="/modules/port-relay" method="post">{{template "lan-seal" $v}}<input type="hidden" name="action" value="map_edit"><input type="hidden" name="original_port" value="{{.PublicPort}}">{{template "relay-fields" ($v.RouteFields .)}}<div class="px-actions"><button class="primary-button">保存映射</button></div></form>
+{{if $v.CanRemoveRoute}}<form class="relay-remove" action="/modules/port-relay" method="post">{{template "lan-seal" $v}}<input type="hidden" name="action" value="map_remove"><input type="hidden" name="original_port" value="{{.PublicPort}}"><label><input type="checkbox" required name="confirm" value="1"> 确认删除 {{.Name}}</label><button class="secondary-button">删除映射</button></form>{{else}}<p class="form-hint">这是当前入口的最后一条映射。清除公网网关、停止局域网转发并关闭自启后可删除。</p>{{end}}</details>{{else}}
+<p class="relay-empty">尚无映射。填写下方表单即可添加第一项服务。</p>{{end}}
+{{if .Routes}}<p class="relay-file-note">修改映射可能中断已有连接。{{if .State.Configured}}保存后请<a href="/modules/port-relay?tab=setup#edge-files">更新公网网关文件</a>。{{end}}</p>{{end}}</section>
+{{if lt (len .Routes) 32}}<section id="new-route" class="data-panel px-panel" data-lan-protected="{{or .State.LAN.Enabled .State.LAN.Busy}}" data-relay-local-ip="{{.State.LAN.ListeningAddress}}"><h2>添加服务映射</h2><form class="relay-form" action="/modules/port-relay" method="post">{{template "lan-seal" .}}<input type="hidden" name="action" value="map_add">{{if .ReturnTo}}<input type="hidden" name="next" value="{{.ReturnTo}}">{{end}}{{template "relay-fields" .NewRoute}}<div class="px-actions"><button class="primary-button" type="submit">{{if eq .ReturnTo "lan"}}添加并返回局域网访问{{else if eq .ReturnTo "setup"}}添加并返回公网访问{{else}}添加映射{{end}}</button></div></form></section>{{end}}
+{{else}}<section class="data-panel px-panel"><h2>未取得共享映射</h2><p class="form-hint">请检查本机转发服务后刷新。</p><div class="px-actions"><a class="secondary-button" href="/services">检查系统服务</a></div></section>{{end}}{{end}}

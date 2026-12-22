@@ -1,0 +1,272 @@
+{{define "proxy-fields"}}
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<input type="hidden" name="confirm">
+<input type="hidden" name="tab" value="{{.Tab}}">
+<input type="hidden" name="expected_active" value="{{with .State.Active}}{{.Digest}}{{end}}">
+<input type="hidden" name="expected_draft" value="{{with .State.Draft}}{{.Digest}}{{end}}">
+{{end}}
+
+{{define "profile-name"}}{{if .Name}}{{.Name}}{{else}}未命名配置{{end}}{{end}}
+{{define "profile-meta"}}{{.Meta.Nodes}} 个节点 · {{if .Meta.GroupCount}}{{.Meta.GroupCount}}{{else}}{{len .Meta.Groups}}{{end}} 个策略组 · {{.Meta.RuleCount}} 条规则{{end}}
+
+{{define "proxy-network"}}
+<section class="data-panel px-panel" aria-labelledby="proxy-state-title">
+  <div class="px-heading">
+    <div><h2 id="proxy-state-title">代理运行状态</h2><p class="form-hint">{{if .State.LANMode}}局域网显式代理{{else}}蜂窝透明代理{{end}}</p></div>
+    {{if or .State.Enabled .State.Active}}
+    <form action="/modules/lte-proxy" method="post" data-confirm-title="{{if .State.Enabled}}停用代理{{else}}启用代理{{end}}" data-confirm-detail="{{if .State.Enabled}}{{if .State.LANMode}}停用后，请在下游设备关闭手动代理，恢复原有连接。{{else}}热点将恢复系统转发。{{end}}{{else}}设备将使用已应用配置处理本模式的流量。{{end}}">
+      {{template "proxy-fields" .}}<input type="hidden" name="op" value="{{if .State.Enabled}}disable{{else}}enable{{end}}">
+      <button type="submit" class="{{if .State.Enabled}}secondary-button{{else}}primary-button{{end}}" data-needs-js disabled>{{if .State.Enabled}}{{if .State.LANMode}}停用局域网代理{{else}}停用透明代理{{end}}{{else}}{{if .State.LANMode}}启用局域网代理{{else}}启用透明代理{{end}}{{end}}</button>
+    </form>
+    {{end}}
+  </div>
+  <div class="px-state">
+    <span class="px-status{{if and .State.Enabled .State.Running (or .State.LANProxyActive (and (not .State.LANMode) .State.Attached))}} px-ok{{else if .State.Enabled}} px-pending{{end}}">
+      {{if not .State.Enabled}}已停用{{else if and .State.Running (or .State.LANProxyActive (and (not .State.LANMode) .State.Attached))}}运行中{{else}}等待接入{{end}}
+    </span>
+    {{if .State.Active}}<a href="/modules/lte-proxy?tab=subscriptions">当前配置 · {{template "profile-name" .State.Active}}</a>
+    {{else if .State.Draft}}<a href="/modules/lte-proxy?tab=subscriptions#proxy-draft">检查并应用草稿</a>
+    {{else if .State.Saved}}<a href="/modules/lte-proxy?tab=subscriptions">选择已保存的配置</a>
+    {{else}}<a href="/modules/lte-proxy?tab=subscriptions#proxy-import">导入第一份配置</a>{{end}}
+  </div>
+  <dl class="px-runtime">
+    <div><dt>启用设置</dt><dd>{{if .State.Enabled}}已启用{{else}}已停用{{end}}</dd></div>
+    <div><dt>Mihomo 核心</dt><dd>{{if .State.Running}}运行中{{else}}未运行{{end}}</dd></div>
+    <div><dt>流量接入</dt><dd>{{if .State.LANProxyActive}}局域网客户端可连接{{else if and (not .State.LANMode) .State.Attached}}热点转发已接入{{else}}未接入{{end}}</dd></div>
+  </dl>
+  {{if .State.RelayMismatch}}<p class="px-next" role="status">代理选定的无线模式与穿透出口不一致。SakuraFrp 连接节点时仍使用已固定的出口。<a href="/modules/port-relay?tab=uplink">核对并调整上网方式</a></p>{{end}}
+  {{if .State.Enabled}}
+  <div class="px-next">
+  {{if and .State.LANMode (not .State.Wlan)}}<span>代理已设为启用，正在等待路由器 Wi-Fi。</span><a href="#proxy-mode">检查 Wi-Fi 连接</a>
+  {{else if not .State.Ready}}<span>代理已设为启用，正在等待所需网络就绪。</span><a href="/network">查看网络诊断</a>
+  {{else if not .State.Running}}<span>网络已就绪，核心尚未运行。</span><a href="/services">检查系统服务</a>
+  {{else if not .State.Attached}}<span>核心已启动，流量尚未接入。</span><a href="/network">检查转发接口</a>
+  {{else}}<a href="/modules/lte-proxy?tab=nodes">选择节点或测试延迟</a>{{end}}
+  </div>
+  {{end}}
+  {{if and .State.Active .State.Draft}}<p class="px-next"><span>设备另有待应用草稿。</span><a href="/modules/lte-proxy?tab=subscriptions#proxy-draft">审阅草稿</a></p>{{end}}
+  <dl class="px-facts">
+    {{if .State.LANMode}}
+    <div><dt>Wi-Fi 上联</dt><dd>{{if .State.Wlan}}{{with .State.LANSSID}}{{.}}{{else}}已连接{{end}}{{else}}等待连接 Wi-Fi{{end}}</dd></div>
+    <div><dt>局域网 IPv4</dt><dd>{{with .State.LANHost}}<code>{{.}}{{if and (gt $.State.LANPrefix 0) (le $.State.LANPrefix 32)}}/{{$.State.LANPrefix}}{{end}}</code>{{else}}等待 DHCP 分配地址{{end}}</dd></div>
+    <div><dt>代理接入</dt><dd>{{if .State.LANProxyActive}}可连接{{else if .State.Enabled}}等待就绪{{else}}已停用{{end}}</dd></div>
+    {{else}}
+    <div><dt>蜂窝出口</dt><dd>{{if .State.Wan}}已就绪 <code>wwan0</code>{{else}}等待蜂窝默认路由{{end}}</dd></div>
+    <div><dt>Wi-Fi 热点</dt><dd>{{if .State.Wlan}}已就绪 <code>wlan0</code>{{else}}等待热点启动{{end}}</dd></div>
+    <div><dt>透明转发</dt><dd>{{if .State.Attached}}Wi-Fi 客户端 IPv4 按规则转发{{else}}沿用系统转发{{end}}</dd></div>
+    {{end}}
+  </dl>
+</section>
+{{if .State.LANMode}}
+<section class="data-panel px-panel" aria-labelledby="px-endpoint">
+  <h2 id="px-endpoint">下游设备如何连接</h2>
+  {{if .State.LANProxyActive}}<p class="form-hint">同一局域网内，将 HTTP、HTTPS 或 SOCKS5 代理主机设为 <code>{{.State.LANHost}}</code>，端口设为 <code>{{.State.ProxyPort}}</code>。SOCKS5 支持 TCP。</p>
+    <div class="px-actions"><button type="button" id="proxy-copy" class="secondary-button" data-address="{{.State.LANHost}}:{{.State.ProxyPort}}">复制地址和端口</button><span id="proxy-copy-state" class="form-hint" role="status"></span></div>
+  {{else}}<p class="form-hint">连接路由器 Wi-Fi 并启用代理后，这里会显示下游设备可使用的地址和端口。</p>{{end}}
+</section>
+{{end}}
+<details class="data-panel px-panel px-fold" id="proxy-mode">
+  <summary><span>连接模式<small>当前使用{{if .State.LANMode}}局域网显式代理{{else}}蜂窝透明代理{{end}}</small></span></summary>
+  <form class="proxy-mode-form" data-current-mode="{{if .State.LANMode}}lan{{else}}lte{{end}}" data-connected="{{.State.Wlan}}" data-saved-ssid="{{.State.SavedSSID}}" action="/modules/lte-proxy" method="post" data-confirm-title="应用连接模式" data-confirm-detail="切换可能断开当前热点、Wi-Fi 管理会话及依赖该接口的隧道连接。可通过 USB RNDIS 访问 192.168.68.1:8443。">
+    {{template "proxy-fields" .}}<input type="hidden" name="op" value="mode">
+    <fieldset>
+      <legend class="visually-hidden">选择连接模式</legend>
+      <div class="px-mode-options">
+        <label><input type="radio" name="mode" value="lte"{{if not .State.LANMode}} checked{{end}}><span><strong>蜂窝透明代理</strong><small>设备通过 SIM 上网，客户端连接设备热点。</small></span></label>
+        <label><input type="radio" name="mode" value="lan"{{if .State.LANMode}} checked{{end}}><span><strong>局域网显式代理</strong><small>设备连接路由器 Wi-Fi，客户端手动填写代理地址。</small></span></label>
+      </div>
+      <div class="settings-grid px-lan-fields"{{if not .State.LANMode}} hidden{{end}}>
+        <div class="settings-field"><label for="proxy-lan-ssid">路由器 Wi-Fi 名称</label><input id="proxy-lan-ssid" name="ssid" value="{{.State.SavedSSID}}" maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off"></div>
+        <div class="settings-field"><label for="proxy-lan-wifi-password">路由器 Wi-Fi 密码</label><input id="proxy-lan-wifi-password" name="wifi_password" type="password" autocomplete="new-password" maxlength="64"><small class="form-hint">连接已保存的 Wi-Fi 时可留空。</small></div>
+      </div>
+      <p class="form-hint">设备热点与上游 Wi-Fi 共用一张网卡。切换前可先打开 <a href="https://192.168.68.1:8443/">USB 管理入口</a>。</p>
+      {{if .State.RelayUplink}}<p class="form-hint">{{if eq .State.RelayUplink "lan"}}SakuraFrp 的外网连接已固定走路由器 Wi-Fi。{{else if eq .State.RelayUplink "lte"}}SakuraFrp 的外网连接已固定走 SIM 蜂窝。{{else}}穿透出口记录需要检查。{{end}}</p>{{end}}
+      <p class="form-hint">如需更换穿透出口，请先<a href="#proxy-state-title">停用网络代理</a>，到<a href="/modules/port-relay?tab=uplink">上网方式</a>切换，再回来启用代理。更换已授权的 Wi-Fi 前，请在<a href="/modules/port-relay?tab=lan">局域网访问</a>停止监听。更换后可在那里授权新网络。</p>
+      <div class="px-actions"><button class="primary-button" type="submit" data-needs-js disabled>保存连接模式</button></div>
+    </fieldset>
+  </form>
+</details>
+{{end}}
+
+{{define "proxy-subscriptions"}}
+{{with .State.Draft}}
+<section class="data-panel px-panel px-draft" id="proxy-draft" aria-labelledby="px-draft-title">
+  <div class="px-heading"><div><h2 id="px-draft-title">待应用草稿</h2><p class="form-hint">草稿已通过校验。应用后，设备会使用这份配置。</p></div></div>
+  <h3>{{template "profile-name" .}}</h3><p class="px-profile-meta">{{template "profile-meta" .}}</p>
+  {{with .Meta.Protocols}}<p class="form-hint">协议 · {{range $i, $p := .}}{{if $i}}、{{end}}{{$p}}{{end}}</p>{{end}}
+  {{with $.State.Active}}<p class="form-hint">当前生效 · {{template "profile-name" .}}（{{template "profile-meta" .}}）</p>{{end}}
+  <p class="px-preview"><a href="/modules/lte-proxy?tab=routing&amp;preview=draft#proxy-rule-list">检查草稿分流顺序</a></p>
+  {{with .Meta.NodeNames}}<details class="px-preview"><summary>预览节点（{{len .}}）</summary><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
+  <div class="px-actions">
+    <form id="proxy-apply-draft" action="/modules/lte-proxy" method="post" data-confirm-title="应用草稿" data-confirm-detail="「{{template "profile-name" .}}」{{with $.State.Active}}将替代当前的「{{template "profile-name" .}}」{{else}}将成为当前配置{{end}}。运行中的代理会重新加载，现有请求可能短暂中断。">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="apply"><input type="hidden" name="digest" value="{{.Digest}}">
+      <button class="primary-button" type="submit" data-needs-js disabled>应用草稿</button>
+    </form>
+    <form action="/modules/lte-proxy" method="post" data-confirm-title="丢弃草稿" data-confirm-detail="将丢弃「{{template "profile-name" .}}」的待应用版本，已应用的配置继续生效。">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="discard"><input type="hidden" name="digest" value="{{.Digest}}">
+      <button class="secondary-button" type="submit" data-needs-js disabled>丢弃草稿</button>
+    </form>
+  </div>
+</section>
+{{end}}
+<section class="data-panel px-panel" aria-labelledby="px-saved-title">
+  <div class="px-heading"><div><h2 id="px-saved-title">已保存的配置</h2><p class="form-hint">最多保存 8 份配置，同一时间使用其中一份。</p></div>{{if or .State.Saved .State.Active .State.Draft}}<a class="secondary-button" data-open-import href="#proxy-import">添加配置</a>{{end}}</div>
+  {{with .State.Active}}
+  <article class="px-profile"><div class="px-profile-info">
+    <div class="px-name"><h3>{{template "profile-name" .}}</h3><span class="px-status px-ok">已应用</span></div>
+    <p class="px-profile-meta">{{template "profile-meta" .}}</p>
+    <p class="form-hint">{{if eq .Source "url"}}网络订阅{{else}}本地 YAML{{end}}{{with .FormattedUpdatedAt}} · {{.}}{{end}}{{with .Meta.Protocols}} · {{range $i, $p := .}}{{if $i}}、{{end}}{{$p}}{{end}}{{end}}</p>
+  </div>
+  <div class="px-actions">
+    <a class="secondary-button" href="/modules/lte-proxy?tab=nodes">查看节点</a>
+    {{if .CanRefresh}}<form action="/modules/lte-proxy" method="post" data-confirm-title="更新网络订阅" data-confirm-detail="将重新下载「{{template "profile-name" .}}」并保存为草稿。{{if $.State.Draft}}现有草稿将被替换。{{end}}">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="refresh"><input type="hidden" name="digest" value="{{.Digest}}"><button class="secondary-button" type="submit" data-needs-js disabled>更新订阅</button>
+    </form>{{end}}
+    {{if not $.State.Enabled}}<form action="/modules/lte-proxy" method="post" data-confirm-title="删除当前配置" data-confirm-detail="将删除「{{template "profile-name" .}}」。下次启用代理前需要应用另一份配置。">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="delete"><input type="hidden" name="digest" value="{{.Digest}}"><button class="secondary-button px-danger-text" type="submit" data-needs-js disabled>删除</button>
+    </form>{{end}}
+  </div></article>
+  {{end}}
+  {{range .State.Saved}}{{if or (not $.State.Active) (ne .Digest $.State.Active.Digest)}}
+  <article class="px-profile"><div class="px-profile-info">
+    <h3>{{template "profile-name" .}}</h3><p class="px-profile-meta">{{template "profile-meta" .}}</p>
+    <p class="form-hint">{{if eq .Source "url"}}网络订阅{{else}}本地 YAML{{end}}{{with .FormattedUpdatedAt}} · {{.}}{{end}}{{with .Meta.Protocols}} · {{range $i, $p := .}}{{if $i}}、{{end}}{{$p}}{{end}}{{end}}</p>
+  </div>
+  <div class="px-actions">
+    <form action="/modules/lte-proxy" method="post" data-confirm-title="切换配置" data-confirm-detail="「{{template "profile-name" .}}」{{with $.State.Active}}将替代当前的「{{template "profile-name" .}}」{{else}}将成为当前配置{{end}}。运行中的代理会重新加载，现有请求可能短暂中断。">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="activate"><input type="hidden" name="digest" value="{{.Digest}}"><button class="secondary-button" type="submit" data-needs-js disabled>切换到此配置</button>
+    </form>
+    {{if .CanRefresh}}<form action="/modules/lte-proxy" method="post" data-confirm-title="更新网络订阅" data-confirm-detail="将重新下载「{{template "profile-name" .}}」并保存为草稿。{{if $.State.Draft}}现有草稿将被替换。{{end}}">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="refresh"><input type="hidden" name="digest" value="{{.Digest}}"><button class="secondary-button" type="submit" data-needs-js disabled>更新订阅</button>
+    </form>{{end}}
+    <form action="/modules/lte-proxy" method="post" data-confirm-title="删除已保存配置" data-confirm-detail="将从设备删除「{{template "profile-name" .}}」。">
+      {{template "proxy-fields" $}}<input type="hidden" name="op" value="delete"><input type="hidden" name="digest" value="{{.Digest}}"><button class="secondary-button px-danger-text" type="submit" data-needs-js disabled>删除</button>
+    </form>
+  </div></article>
+  {{end}}{{end}}
+  {{if not (or .State.Saved .State.Active)}}<p class="px-empty">{{if .State.Draft}}应用草稿后，可以在这里管理这份配置。{{else}}尚未添加配置。可从下方导入订阅链接或 YAML。{{end}}</p>{{end}}
+  {{if and .State.Active .State.Enabled}}<p class="form-hint px-footnote">如需删除当前配置，请先停用代理或切换配置。</p>{{end}}
+</section>
+
+<details class="data-panel px-panel px-fold" id="proxy-import"{{if not (or .State.Saved .State.Active .State.Draft)}} open{{end}}>
+  <summary><span>导入新配置</span></summary>
+  <form id="proxy-import-form" enctype="multipart/form-data" action="/modules/lte-proxy" method="post" data-confirm-title="导入并校验配置" data-confirm-detail="设备将校验配置并保存为草稿。{{if .State.Draft}}现有草稿将被替换。{{end}}当前配置会继续生效。">
+    {{template "proxy-fields" .}}<input type="hidden" name="op" value="stage">
+    <div class="settings-grid">
+      <div class="settings-field"><label for="proxy-source-kind">配置来源</label><select id="proxy-source-kind"><option value="url">订阅链接</option><option value="file">上传 YAML 文件</option><option value="text">粘贴 YAML</option></select></div>
+      <div class="settings-field"><label for="proxy-profile-name">配置名称（选填）</label><input id="proxy-profile-name" name="profile_name" maxlength="96" autocomplete="off"></div>
+    </div>
+    <div class="settings-field" data-source="url"><label for="proxy-source-url">订阅链接</label><input id="proxy-source-url" name="source_url" type="url" maxlength="4096" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://"></div>
+    <div class="settings-field" data-source="file" hidden><label for="proxy-source-file">YAML 文件</label><input id="proxy-source-file" name="source_file" type="file" accept=".yaml,.yml,text/yaml,application/yaml" disabled></div>
+    <div class="settings-field" data-source="text" hidden><label for="proxy-source-yaml">YAML 内容</label><textarea id="proxy-source-yaml" name="source_yaml" rows="7" spellcheck="false" autocapitalize="none" autocomplete="off" disabled></textarea></div>
+    <p class="form-hint">每份最多 2 MiB、512 个节点、96 个策略组和 12,000 条规则。</p>
+    <details class="px-preview" id="proxy-import-options">
+      <summary>自定义分流规则（选填）</summary>
+      <div class="settings-grid">
+        <div class="settings-field"><label for="proxy-fallback">默认出口</label><select id="proxy-fallback" name="fallback"><option value="keep">沿用订阅规则</option><option value="direct">未命中走直连</option><option value="proxy">未命中走代理</option></select></div>
+        <div class="settings-field"><label for="proxy-preferred">默认代理节点</label><input id="proxy-preferred" name="preferred_node" list="proxy-node-names" maxlength="140" autocomplete="off" spellcheck="false"><datalist id="proxy-node-names">{{with .State.Draft}}{{range .Meta.NodeNames}}<option value="{{.}}">{{end}}{{else}}{{with .State.Active}}{{range .Meta.NodeNames}}<option value="{{.}}">{{end}}{{end}}{{end}}</datalist></div>
+      </div>
+      <div class="settings-field"><label for="proxy-extra-rules">附加分流规则</label><textarea id="proxy-extra-rules" name="extra_rules" rows="4" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="DOMAIN-SUFFIX,example.com,DIRECT"></textarea><p class="form-hint">每行一条 Mihomo 规则，按输入顺序优先匹配。</p></div>
+    </details>
+    <div class="px-actions"><button class="primary-button" type="submit" data-needs-js disabled>导入并校验</button></div>
+  </form>
+</details>
+{{end}}
+
+{{define "proxy-node-view"}}
+<section class="data-panel px-panel" id="proxy-node-view" aria-labelledby="proxy-nodes-title" data-csrf="{{.CSRF}}" data-digest="{{with .State.Active}}{{.Digest}}{{end}}">
+  <div class="px-heading"><div><h2 id="proxy-nodes-title">策略组与节点</h2>{{with .State.Active}}<p class="form-hint">当前配置 · {{template "profile-name" .}}</p>{{end}}</div></div>
+  {{if .State.Active}}
+  <div class="px-filters">
+    <div class="settings-field"><label for="proxy-node-group">策略组</label><select id="proxy-node-group" disabled><option value="">全部节点</option></select></div>
+    <div class="settings-field"><label for="proxy-node-search">搜索节点</label><input id="proxy-node-search" type="search" placeholder="名称或协议" autocomplete="off" spellcheck="false" disabled></div>
+    <div class="settings-field"><label for="proxy-node-sort">排序</label><select id="proxy-node-sort" disabled><option value="default">配置顺序</option><option value="delay">延迟从低到高</option><option value="name">节点名称</option></select></div>
+  </div>
+  <div class="px-node-context"><p class="form-hint" id="proxy-group-status" hidden></p><button type="button" class="secondary-button" id="proxy-find-current" hidden>定位当前出口</button></div>
+  <div class="px-actions px-test-actions"><button type="button" class="secondary-button" id="proxy-test-all" disabled>测试筛选结果</button><button type="button" class="secondary-button" id="proxy-test-cancel" hidden>停止测试</button><label class="px-check"><input type="checkbox" id="proxy-test-pending" checked>跳过已测试节点</label><span class="form-hint">测试目标为 Cloudflare HTTPS。</span></div>
+  <div class="px-list-status"><label class="px-result-select">结果筛选 <select id="proxy-result-filter" disabled><option value="all">所有结果</option><option value="untested">尚未测速</option><option value="ok">响应正常</option><option value="timeout">超时</option><option value="unavailable">不可测</option></select></label><span id="proxy-node-status" role="status" class="form-hint">正在加载节点…</span><a class="inline-link" href="/modules/lte-proxy" id="proxy-enable-link" hidden>前往运行状态</a></div>
+  <ul id="proxy-node-list" class="px-node-list" aria-label="节点列表"></ul>
+  <div class="px-pager" id="proxy-node-paging" hidden><button type="button" class="secondary-button" id="proxy-node-prev">上一页</button><span id="proxy-node-page"></span><button type="button" class="secondary-button" id="proxy-node-next">下一页</button></div>
+  {{else}}<p class="px-empty">应用配置后，即可浏览节点、选择出口并测试延迟。</p><a class="secondary-button" href="/modules/lte-proxy?tab=subscriptions">管理配置</a>{{end}}
+</section>
+{{end}}
+
+{{define "proxy-routing"}}
+{{if or .State.Active .State.Draft}}
+<nav class="px-scope" aria-label="查看规则版本">
+  {{if .State.Active}}<a href="/modules/lte-proxy?tab=routing"{{if not .PreviewDraft}} aria-current="page"{{end}}>已应用配置</a>{{end}}
+  {{if .State.Draft}}<a href="/modules/lte-proxy?tab=routing&amp;preview=draft"{{if .PreviewDraft}} aria-current="page"{{end}}>待应用草稿</a>{{end}}
+</nav>
+{{end}}
+{{with .RoutingProfile}}
+<div id="proxy-rule-view" data-csrf="{{$.CSRF}}" data-digest="{{.Digest}}">
+  <section class="data-panel px-panel">
+    <div class="px-heading"><div><h2>{{if $.PreviewDraft}}草稿分流摘要{{else}}生效的分流规则{{end}}</h2><p class="form-hint">{{template "profile-name" .}}</p></div>
+      {{if $.PreviewDraft}}<a href="/modules/lte-proxy?tab=subscriptions#proxy-draft" class="secondary-button">返回草稿</a>{{end}}
+    </div>
+    <dl class="px-facts"><div><dt>规则总数（含集合）</dt><dd>{{.Meta.RuleCount}} 条</dd></div><div><dt>未命中时的出口</dt><dd>{{if eq .Meta.Fallback "DIRECT"}}直连{{else if .Meta.Fallback}}{{.Meta.Fallback}}{{else}}未提供{{end}}</dd></div><div><dt>DNS 模式</dt><dd>{{with .Meta.DNSMode}}{{.}}{{else}}未提供{{end}}</dd></div></dl>
+    {{with .Meta.Groups}}<details class="px-preview"><summary>可用策略组（{{len .}}）</summary><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
+  </section>
+  <details class="data-panel px-panel px-fold" id="proxy-rule-list"><summary><span>查看规则匹配顺序<small>按照 Mihomo 自上而下匹配的顺序查看主规则。</small></span></summary>
+    <div class="px-fold-body">
+      <p class="form-hint" id="proxy-rule-status" role="status"></p>
+      <ol class="px-rules" id="proxy-rule-rows"></ol>
+      <div class="px-pager" id="proxy-rule-pages" hidden><button type="button" class="secondary-button" id="proxy-rule-prev">上一页</button><span id="proxy-rule-index"></span><button type="button" class="secondary-button" id="proxy-rule-next">下一页</button></div>
+      <button type="button" class="secondary-button" id="proxy-rule-retry" hidden>重试读取规则</button>
+    </div>
+  </details>
+  {{if not $.PreviewDraft}}
+    {{if $.State.Draft}}
+    <section class="data-panel px-panel"><h2>修改分流</h2><p class="form-hint">设备已有待应用草稿。请先处理草稿，再基于当前配置修改分流。</p><div class="px-actions"><a class="secondary-button" href="/modules/lte-proxy?tab=subscriptions#proxy-draft">检查待应用草稿</a></div></section>
+    {{else}}
+    <details class="data-panel px-panel px-fold" id="proxy-rule-editor">
+      <summary><span>修改分流<small>使用当前设备已保存的配置生成草稿，确认应用后生效。</small></span></summary>
+      <form action="/modules/lte-proxy" method="post" data-confirm-title="生成分流草稿" data-confirm-detail="将使用当前已应用配置生成新的规则版本。代理继续使用原配置，待你检查并应用草稿后切换。">
+        {{template "proxy-fields" $}}<input type="hidden" name="op" value="edit-rules"><input type="hidden" name="digest" value="{{.Digest}}">
+        <p class="form-hint" id="proxy-rule-editor-state" role="status"></p><button class="secondary-button" type="button" id="proxy-editor-retry" hidden>重试读取设置</button>
+        <fieldset disabled>
+          <div class="settings-field"><label for="proxy-edit-fallback">未命中规则时</label><select id="proxy-edit-fallback" name="fallback">
+            <option value="keep">沿用订阅原始出口</option><option value="direct">直连（DIRECT）</option><option value="proxy"{{if not .HasProxyGroup}} disabled{{end}}>默认代理（JZ02-代理）</option>
+          </select></div>
+          <div class="settings-field"><label for="proxy-edit-rules">优先分流规则</label><textarea name="extra_rules" id="proxy-edit-rules" rows="6" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="DOMAIN-SUFFIX,example.com,DIRECT"></textarea>
+            <p class="form-hint">每行一条，按填写顺序排在订阅规则之前。清空后生成草稿即可移除原有优先规则。</p></div>
+          <div class="px-actions"><button type="submit" class="primary-button" data-needs-js disabled>校验并生成草稿</button></div>
+        </fieldset>
+      </form>
+    </details>
+    {{end}}
+  {{end}}
+</div>
+{{else}}<section class="data-panel px-panel"><h2>分流规则</h2><p class="px-empty">{{if .PreviewDraft}}未找到待应用草稿。{{else}}当前没有已应用的配置。{{end}}</p><a class="secondary-button" href="/modules/lte-proxy?tab=subscriptions">管理配置</a></section>{{end}}
+{{end}}
+
+{{define "proxy-tab-name"}}{{range .Tabs}}{{if eq $.Tab .Key}}{{.Title}}{{end}}{{end}}{{end}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0c0e">
+  <title>{{template "proxy-tab-name" .}} · 网络代理 · JZ02V10</title>
+  <link rel="stylesheet" href="/assets/style.css?v=5"><link rel="stylesheet" href="/assets/proxy.css?v=5"><link rel="icon" href="/assets/icon.svg?v=5">
+  <script src="/assets/proxy.js?v=5" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳转到主要内容</a>
+  <div class="console-shell">
+    {{template "navigation" .Navigation}}
+    <main class="workspace" id="content" tabindex="-1"><div class="workspace-inner proxy-workspace">
+      <header class="page-header"><div><h1>网络代理</h1><p class="page-subtitle">为终端上网管理代理节点和分流规则。{{if eq .Tab "overview"}}要从其他设备访问内网服务，请前往<a href="/modules/port-relay?tab=overview">服务发布</a>。{{end}}</p></div>{{if and .Available .State.Active (eq .Tab "nodes")}}<button type="button" id="proxy-node-reload" class="secondary-button" disabled>刷新节点</button>{{else}}<a class="secondary-button" href="/modules/lte-proxy?tab={{.Tab}}{{if and (eq .Tab "routing") .PreviewDraft}}&amp;preview=draft{{end}}">刷新状态</a>{{end}}</header>
+      <nav class="px-tabs" aria-label="网络代理">{{range .Tabs}}<a href="/modules/lte-proxy?tab={{.Key}}"{{if eq $.Tab .Key}} aria-current="page"{{end}}>{{.Title}}</a>{{end}}</nav>
+      {{if .Notice}}<p class="form-state form-success" role="status">{{.Notice}}</p>{{end}}
+      {{if .Error}}<p class="form-state form-error" role="alert">{{.Error}}</p>{{end}}
+      {{if not .Available}}
+      <section class="data-panel px-panel" aria-labelledby="px-unavailable"><h2 id="px-unavailable">暂时无法读取代理状态</h2><p class="form-hint">设备代理配置服务未返回状态。请检查模块服务，然后刷新状态。</p></section>
+      {{else}}
+      <noscript><p class="form-state">请启用 JavaScript 以确认操作、切换节点和测试延迟。</p></noscript>
+      {{if eq .Tab "subscriptions"}}{{template "proxy-subscriptions" .}}{{else if eq .Tab "nodes"}}{{template "proxy-node-view" .}}{{else if eq .Tab "routing"}}{{template "proxy-routing" .}}{{else}}{{template "proxy-network" .}}{{end}}
+      {{end}}
+    </div></main>
+  </div>
+  <dialog class="px-dialog" id="proxy-confirm" aria-labelledby="proxy-confirm-title" aria-describedby="proxy-confirm-detail"><form method="dialog"><h2 id="proxy-confirm-title">确认操作</h2><p class="px-confirm-details" id="proxy-confirm-detail"></p><div class="px-actions"><button type="submit" class="secondary-button" value="cancel" autofocus>取消</button><button type="submit" class="primary-button" value="apply" id="proxy-confirm-apply">确认</button></div></form></dialog>
+</body>
+</html>

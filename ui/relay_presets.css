@@ -1,0 +1,25 @@
+.relay-rule-fields { min-width: 0; }
+.relay-preset-bar {
+  display: flex; align-items: end; flex-wrap: wrap;
+  gap: 8px 12px; margin: 16px 0 4px;
+}
+.relay-preset-bar .settings-field { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 600; }
+.relay-preset-bar select { max-width: 100%; }
+.relay-preset-bar .secondary-button { align-self: end; }
+.relay-preset-note { flex: 1 1 180px; align-self: center; }
+.relay-preset-note:empty, .relay-entry-feedback:empty { display: none; }
+.relay-target-field label { margin: 0; }
+.relay-target-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 3px; }
+.relay-target-actions button {
+  padding: 3px 0; border: 0; background: none; color: var(--link);
+  font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.relay-target-actions button:disabled { color: var(--muted); cursor: default; text-decoration: none; }
+.relay-entry-feedback { margin: 9px 0 0; }
+.relay-entry-feedback[data-error] { color: var(--error, var(--text)); }
+@media (max-width: 480px) {
+  .relay-preset-bar { align-items: end; gap: 6px 8px; }
+  .relay-preset-bar .settings-field { flex: 1 1 145px; }
+  .relay-preset-note { flex-basis: 100%; }
+}

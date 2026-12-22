@@ -1,0 +1,9 @@
+{"mode":"perf","pid":1776,"clk_tck":100}
+{"perf":"off","elapsed_ms":3003.1,"ticks":0,"sched_ns":0,"cpu_pct":0.0,"rss_kib":84,"voluntary":0,"involuntary":0}
+{"perf":"steady","elapsed_ms":3005.4,"ticks":0,"sched_ns":0,"cpu_pct":0.0,"rss_kib":84,"voluntary":0,"involuntary":0}
+{"perf":"slow","elapsed_ms":3005.5,"ticks":0,"sched_ns":878437,"cpu_pct":0.029,"rss_kib":84,"voluntary":6,"involuntary":0}
+{"perf":"fast","elapsed_ms":3005.6,"ticks":1,"sched_ns":2903855,"cpu_pct":0.097,"rss_kib":84,"voluntary":20,"involuntary":0}
+{"perf":"breathe","elapsed_ms":3005.3,"ticks":10,"sched_ns":94188894,"cpu_pct":3.134,"rss_kib":84,"voluntary":979,"involuntary":0}
+{"perf":"gradient","elapsed_ms":3005.8,"ticks":10,"sched_ns":108464680,"cpu_pct":3.609,"rss_kib":84,"voluntary":974,"involuntary":0}
+{"perf":"custom","elapsed_ms":3005.6,"ticks":18,"sched_ns":175845623,"cpu_pct":5.851,"rss_kib":84,"voluntary":1803,"involuntary":0}
+{"restored":"default","before":[1,0,0],"after":[1,0,0]}

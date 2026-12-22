@@ -1,0 +1,14 @@
+[Unit]
+Description=JZ02V10 system settings socket
+
+[Socket]
+ListenStream=/run/jz02-config.sock
+Accept=yes
+SocketUser=root
+SocketGroup=jz02-console
+SocketMode=0660
+MaxConnections=3
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

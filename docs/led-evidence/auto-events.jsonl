@@ -1,0 +1,10 @@
+{"source": "auto-hotspot", "priority": 4, "remaining_ms": 71036, "effect": "steady", "period_ms": 0, "brightness": 100, "colors": ["FFFF00"]}
+{"source": "auto-hotspot", "priority": 4, "remaining_ms": 70880, "effect": "steady", "period_ms": 0, "brightness": 100, "colors": ["FFFF00"]}
+{"source": "job-docker-import", "priority": 50, "remaining_ms": 159947, "effect": "slow", "period_ms": 1200, "brightness": 100, "colors": ["00FFFF"]}
+{"source": "job-uplink-lan", "priority": 60, "remaining_ms": 159947, "effect": "gradient", "period_ms": 3000, "brightness": 100, "colors": ["00FF00", "0000FF"]}
+{"source": "msg-success-uplink-lan", "priority": 80, "remaining_ms": 1448, "effect": "fast", "period_ms": 500, "brightness": 100, "colors": ["00FF00"]}
+{"source": "job-docker-import", "priority": 50, "remaining_ms": 157322, "effect": "slow", "period_ms": 1200, "brightness": 100, "colors": ["00FFFF"]}
+{"source": "msg-error-docker-import", "priority": 130, "remaining_ms": 3948, "effect": "fast", "period_ms": 400, "brightness": 100, "colors": ["FF0000"]}
+{"source": "msg-error-docker-import", "priority": 130, "remaining_ms": 3793, "effect": "fast", "period_ms": 400, "brightness": 100, "colors": ["FF0000"]}
+{"source": "auto-hotspot", "priority": 4, "remaining_ms": 64155, "effect": "steady", "period_ms": 0, "brightness": 100, "colors": ["FFFF00"]}
+{"restored": "auto-hotspot", "levels": [1, 1, 0]}

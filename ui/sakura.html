@@ -1,0 +1,94 @@
+{{define "sakura-csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0c0e">
+  <title>SakuraFrp 穿透 · JZ02V10</title>
+  <link rel="stylesheet" href="/assets/style.css?v=5"><link rel="stylesheet" href="/assets/proxy.css?v=5">
+  <link rel="stylesheet" href="/assets/sakura.css?v=2"><link rel="icon" href="/assets/icon.svg?v=5">
+</head>
+<body>
+  <a class="skip-link" href="#content">跳转到主要内容</a>
+  <div class="console-shell">{{template "navigation" .Navigation}}
+    <main class="workspace" id="content" tabindex="-1"><div class="workspace-inner proxy-workspace">
+      <header class="page-header"><div><h1>SakuraFrp 穿透</h1><p class="page-subtitle">通过 SakuraFrp 节点从公网访问内网服务。</p></div><div class="px-heading"><a class="secondary-button" href="/modules/port-relay?tab=uplink">查看穿透上联</a><a class="secondary-button" href="/modules/sakurafrp?tab={{.Tab}}">{{template "icon" "refresh"}}刷新{{if eq .Tab "logs"}}日志{{else}}状态{{end}}</a></div></header>
+      <nav class="px-tabs" aria-label="SakuraFrp 穿透">{{range .Tabs}}<a href="/modules/sakurafrp?tab={{.Key}}"{{if eq .Key $.Tab}} aria-current="page"{{end}}>{{.Title}}</a>{{end}}</nav>
+      {{with .Error}}<p class="form-state form-error" role="alert">{{.}}</p>{{end}}
+      {{with .Notice}}<p class="form-state form-success" role="status">{{.}}</p>{{end}}
+      {{if .State.OK}}
+        {{if eq .Tab "logs"}}
+        <section class="data-panel px-panel"><h2>客户端近期日志</h2>
+          {{with .State.Logs}}<pre class="frpc-logs" tabindex="0" aria-label="近期日志">{{.}}</pre>{{else}}<p class="px-empty">暂无运行日志。启动客户端后可在这里查看连接结果。</p>{{end}}
+          <p class="px-next">若节点连接失败，先<a href="/modules/port-relay?tab=uplink">检查所选出口、节点路由和 DNS</a>。若节点已连接但服务打不开，请核对<a href="https://www.natfrp.com/tunnel/" target="_blank" rel="noopener noreferrer">官方隧道的本地目标</a>和服务监听端口。</p>
+        </section>
+        {{else if eq .Tab "config"}}
+        <section class="data-panel px-panel"><h2>隧道配置</h2>
+          <p class="form-hint">先在<a href="https://www.natfrp.com/tunnel/" target="_blank" rel="noopener noreferrer">官方隧道列表</a>手动创建隧道，记下 ID，再从<a href="https://www.natfrp.com/user/" target="_blank" rel="noopener noreferrer">用户面板</a>取得客户端访问密钥。</p>
+          <div class="frpc-targets">
+            <p><strong>直连一个服务</strong>　在官方隧道的「本地 IP」和「本地端口」填写 JZ02 能访问的服务地址和端口。服务位于另一台主机时，填写那台主机的局域网 IP。</p>
+            <p><strong>自有公网网关转发多个服务</strong>　创建一条原始 TCP 隧道，本地目标填 <code>127.0.0.1:17443</code>。把官方分配的节点域名和远程端口填入<a href="/modules/port-relay?tab=setup">公网网关设置</a>，并按该页说明部署自己的网关。</p>
+          </div>
+          {{if .State.Busy}}<p class="px-next">修改配置前，请先在<a href="/modules/sakurafrp">运行状态</a>中停止客户端。</p>{{end}}
+          <form action="/modules/sakurafrp" method="post" class="frpc-config">
+            {{template "sakura-csrf" .}}<input type="hidden" name="action" value="save">
+            <fieldset{{if .State.Busy}} disabled{{end}}><legend class="visually-hidden">配置 SakuraFrp 访问凭据和隧道</legend>
+              <div class="settings-grid">
+                <div class="settings-field"><label for="frpc-token">访问密钥</label>
+                  <input name="token" type="password" id="frpc-token" autocapitalize="none" autocomplete="new-password" spellcheck="false" maxlength="128" minlength="16" aria-describedby="frpc-token-hint"{{if not .State.Configured}} required{{end}}>
+                  <small class="form-hint" id="frpc-token-hint">{{if .State.Configured}}已保存密钥。留空沿用，填写新密钥可替换。{{else}}填写 SakuraFrp 账号的客户端访问密钥。{{end}}</small>
+                </div>
+                <div class="settings-field"><label for="frpc-ids">隧道 ID</label>
+                  <input name="tunnel_ids" id="frpc-ids" value="{{.State.TunnelIDs}}" placeholder="123456, 234567" required maxlength="384" autocomplete="off" spellcheck="false" aria-describedby="frpc-ids-hint">
+                  <small class="form-hint" id="frpc-ids-hint">多个 ID 用逗号分隔，最多 32 个。</small>
+                </div>
+              </div>
+              <div class="px-actions"><button class="primary-button" type="submit">保存配置</button><a class="secondary-button" href="/modules/sakurafrp">返回运行状态</a></div>
+            </fieldset>
+          </form>
+        </section>
+        {{if .State.Configured}}
+        <details class="data-panel px-panel px-fold">
+          <summary><span>清除本机配置<small>移除设备保存的访问密钥和隧道 ID。</small></span></summary>
+          {{if or .State.Busy .State.Enabled}}<p class="frpc-clear-hint">请先在<a href="/modules/sakurafrp">运行状态</a>中停止客户端并关闭开机启动。</p>
+          {{else}}<form action="/modules/sakurafrp" method="post">
+            {{template "sakura-csrf" .}}<input type="hidden" name="action" value="clear">
+            <label><input type="checkbox" name="confirm_clear" value="1" required> 确认从这台设备删除访问密钥和隧道 ID</label>
+            <div class="px-actions"><button class="secondary-button" type="submit">清除配置</button></div>
+          </form>{{end}}
+        </details>{{end}}
+        {{else}}
+        <section class="data-panel px-panel" aria-labelledby="frpc-runtime">
+          <div class="px-heading"><h2 id="frpc-runtime">客户端状态</h2><span class="px-status{{if eq .State.Active "active"}} px-ok{{else if or (eq .State.Active "failed") (eq .State.Active "activating")}} px-pending{{end}}">{{.State.ActiveLabel}}</span></div>
+          {{if .State.Busy}}<p class="form-hint">请在<a href="/modules/sakurafrp?tab=logs">连接日志</a>中核对隧道启动结果，再从外网访问官方分配的地址。</p>{{end}}
+          <dl class="px-facts"><div><dt>frpc 版本</dt><dd>{{with .State.Version}}<code>{{.}}</code>{{else}}未知{{end}}</dd></div><div><dt>访问密钥</dt><dd>{{if .State.Configured}}已保存{{else}}待配置{{end}}</dd></div><div><dt>隧道 ID</dt><dd>{{with .State.TunnelIDs}}{{.}}{{else}}待配置{{end}}</dd></div></dl>
+          <div class="px-actions">
+            {{if .State.Busy}}
+              <form action="/modules/sakurafrp" method="post">{{template "sakura-csrf" .}}<button name="action" value="stop" type="submit" class="secondary-button"{{if eq .State.Active "deactivating"}} disabled{{end}}>停止客户端</button></form>
+            {{else if .State.Configured}}
+              <form action="/modules/sakurafrp" method="post">{{template "sakura-csrf" .}}<button name="action" value="start" type="submit" class="primary-button">启动客户端</button></form>
+            {{else}}
+              <a class="primary-button" href="/modules/sakurafrp?tab=config">配置第一条隧道</a>
+            {{end}}
+            {{if .State.Configured}}<a class="secondary-button" href="/modules/sakurafrp?tab=logs">查看连接日志</a>{{end}}
+          </div>
+        </section>
+        <section class="data-panel px-panel"><h2>从哪里访问服务？</h2>
+          <dl class="frpc-paths">
+            <div><dt>公网访问单个服务</dt><dd><a href="/modules/sakurafrp?tab=config">配置 SakuraFrp 隧道</a>，让节点直连服务地址。</dd></div>
+            <div><dt>公网访问多个服务</dt><dd>有自己的公网 Linux 网关时，可用一条 TCP 隧道承载多个端口。<a href="/modules/port-relay?tab=setup">配置公网网关</a></dd></div>
+            <div><dt>同一路由器内访问</dt><dd>让 JZ02 连上路由器 Wi-Fi，配置<a href="/modules/port-relay?tab=lan">局域网访问</a>。此方式无需 SakuraFrp 账号。</dd></div>
+            <div><dt>让终端通过 JZ02 上网</dt><dd>前往<a href="/modules/lte-proxy?tab=overview">网络代理</a>管理上网订阅与节点。</dd></div>
+          </dl>
+        </section>
+        <section class="data-panel px-panel"><div class="px-heading"><div><h2>开机启动</h2><p class="form-hint">{{if .State.Enabled}}已开启。设备启动时将自动连接已配置的隧道。{{else}}已关闭。需要连接时可手动启动客户端。{{end}}</p></div>
+          <form action="/modules/sakurafrp" method="post">{{template "sakura-csrf" .}}
+            {{if .State.Enabled}}<button type="submit" name="action" value="disable" class="secondary-button">关闭开机启动</button>{{else}}<button type="submit" name="action" value="enable" class="secondary-button"{{if not .State.Configured}} disabled{{end}}>开启开机启动</button>{{end}}
+          </form></div>
+        </section>
+        {{end}}
+      {{end}}
+    </div></main>
+  </div>
+</body>
+</html>

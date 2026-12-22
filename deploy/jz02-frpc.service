@@ -1,0 +1,40 @@
+[Unit]
+Description=JZ02 SakuraFrp tunnel client
+After=network.target
+ConditionPathExists=/var/lib/jz02-frpc-config/client.env
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+DynamicUser=yes
+User=jz02-frpc
+StateDirectory=jz02-frpc-client
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/jz02-frpc-client
+EnvironmentFile=/var/lib/jz02-frpc-config/client.env
+Environment=GOMAXPROCS=2
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/jz02-frpc-run.py
+Restart=always
+RestartSec=30s
+TimeoutStopSec=8s
+LimitCORE=0
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+TasksMax=32
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

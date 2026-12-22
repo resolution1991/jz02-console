@@ -1,0 +1,32 @@
+{{define "brand"}}<a class="brand" href="/" aria-label="JZ02V10 系统概览"><span class="brand-mark" aria-hidden="true">{{template "icon" "port"}}</span><span><strong>JZ02V10</strong><small>设备管理台</small></span></a>{{end}}
+{{define "icon"}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg?v=7#{{.}}"></use></svg>{{end}}
+{{define "nav-links"}}
+<nav aria-label="主导航" class="nav-links">
+  <a href="/"{{if eq .Page "overview"}} aria-current="page"{{end}}>{{template "icon" "home"}}系统概览</a>
+  <div class="nav-caption group-divider">设备联网</div>
+  {{if .HasRelay}}<a href="/modules/port-relay?tab=uplink"{{if eq .Page "uplink"}} aria-current="page"{{end}}>{{template "icon" "wifi"}}上网方式</a>{{end}}
+  {{if .HasProxy}}<a href="/modules/lte-proxy"{{if eq .Page "proxy"}} aria-current="page"{{end}}>{{template "icon" "network"}}网络代理</a>{{end}}
+  <a href="/network"{{if eq .Page "network"}} aria-current="page"{{end}}>{{template "icon" "port"}}网络诊断</a>
+  {{if or .HasRelay .HasSakura}}<div class="nav-caption group-divider">服务访问</div>{{end}}
+  {{if .HasRelay}}<a href="/modules/port-relay"{{if eq .Page "relay"}} aria-current="page"{{end}}>{{template "icon" "port"}}服务发布</a>{{end}}
+  {{if .HasSakura}}<a href="/modules/sakurafrp"{{if eq .Page "sakura"}} aria-current="page"{{end}}>{{template "icon" "antenna"}}SakuraFrp 穿透</a>{{end}}
+  <div class="nav-caption group-divider">系统维护</div>
+  {{if .HasDocker}}<a href="/modules/docker"{{if eq .Page "docker"}} aria-current="page"{{end}}>{{template "icon" "container"}}Docker 容器</a>{{end}}
+  <a href="/services"{{if eq .Page "services"}} aria-current="page"{{end}}>{{template "icon" "layers"}}系统服务</a>
+  {{if .HasLED}}<a href="/modules/led"{{if eq .Page "led"}} aria-current="page"{{end}}>{{template "icon" "lamp"}}指示灯</a>{{end}}
+  <a href="/settings"{{if eq .Page "settings"}} aria-current="page"{{end}}>{{template "icon" "settings"}}系统配置</a>
+  <a href="/modules"{{if eq .Page "modules"}} aria-current="page"{{else if eq .Page "guide"}} aria-current="location"{{end}}>{{template "icon" "grid"}}功能目录</a>
+</nav>
+<form class="logout-form" action="/logout" method="post"><button type="submit">{{template "icon" "logout"}}退出登录</button></form>
+{{end}}
+{{define "navigation"}}
+<header class="sidebar">
+  <div class="rail-brand">{{template "brand" .}}</div>
+  <div class="desktop-nav">{{template "nav-links" .}}</div>
+  <details class="mobile-nav">
+    <summary>{{template "icon" "menu"}}导航</summary>
+    <div class="mobile-menu">{{template "nav-links" .}}</div>
+  </details>
+</header>
+<script src="/assets/shell.js?v=5" defer></script>
+{{end}}

@@ -1,0 +1,141 @@
+{{define "led-live"}}
+{{with .State.Active}}
+<div id="led-live" role="status" data-remaining="{{.Countdown}}">
+  <div class="led-live-title">
+    <span class="led-lights" aria-hidden="true">{{range .Colors}}<i data-color="#{{.}}"></i>{{end}}</span>
+    <h2>当前{{.Mode.Label}}</h2><span class="led-source">{{.Origin}}</span>
+    {{if gt .Countdown 0}}<span class="led-expiry"></span>{{end}}
+  </div>
+  {{if ne .Effect "off"}}<div class="led-detail">
+    <span>亮度 {{.Brightness}}%</span>{{if .Period}}<span>周期 {{.Period}} 毫秒</span>{{end}}
+    <code>{{range $i,$color := .Colors}}{{if $i}} → {{end}}#{{$color}}{{end}}</code>
+  </div>{{end}}
+  {{if $.AutoModes}}
+  <div class="led-underlying">{{range $.AutoModes}}{{if ne .Source $.State.Active.Source}}<span>{{.Label}}</span>{{end}}{{end}}</div>
+  {{else if eq .Source "default"}}<p class="form-hint">暂未收到自动指示状态，正在使用设备原始灯色。</p>{{end}}
+</div>
+{{end}}
+{{end}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0c0e">
+  <title>指示灯 · JZ02V10</title>
+  <link rel="stylesheet" href="/assets/style.css?v=5"><link rel="stylesheet" href="/assets/forms.css?v=5">
+  <link rel="stylesheet" href="/assets/led.css?v=2"><link rel="icon" href="/assets/icon.svg?v=5">
+  <script src="/assets/led.js?v=4" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳至正文</a>
+  <div class="console-shell">{{template "navigation" .Navigation}}
+    <main class="workspace" id="content" tabindex="-1"><div class="workspace-inner led-workspace">
+      <header class="page-header">
+        <div><h1>指示灯</h1><p class="page-subtitle">根据运行状态自动指示，也可预览或手动设置灯效。</p></div>
+        <a class="secondary-button refresh" href="/modules/led">{{template "icon" "refresh"}}刷新状态</a>
+      </header>
+      {{with .Error}}<p class="form-state form-error" role="alert">{{.}}</p>{{end}}
+      {{with .Notice}}<p class="form-state form-success" role="status">{{.}}</p>{{end}}
+      {{if .State.OK}}
+      <section class="data-panel led-status" aria-label="当前灯效">
+        {{template "led-live" .}}
+        <form action="/modules/led" method="post" id="led-reset">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button class="secondary-button" type="submit" name="action" value="reset">恢复默认</button>
+        </form>
+      </section>
+      <details class="data-panel led-guide">
+        <summary>自动指示规则<span>查看颜色与节奏</span></summary>
+        <div class="led-guide-content">
+          <p class="form-hint">常驻灯效优先显示告警，其次是网络切换、等待状态、代理、服务发布与联网状态。没有默认出口时优先提示本地网络。出口和进程状态均不能证明公网可达。</p>
+          <p class="form-hint">预览优先显示 10 秒。手动灯效替代常驻模式，遇到告警、操作或事件时会暂时让出，结束后恢复。选择「恢复默认」可取消手动设置。</p>
+          <div class="led-legend">
+          {{range .Legend}}
+            <section>
+              <h3>{{.Title}}</h3>
+              <dl>
+              {{range .Items}}
+                <div><dt>{{.Label}}</dt><dd>
+                  <span class="led-lights" aria-hidden="true">{{range .Colors}}<i data-color="#{{.}}"></i>{{end}}</span>
+                  <span>{{.ColorName}} · {{.Rhythm}}{{if .Period}}<small> {{.Period}} ms</small>{{end}}</span>
+                </dd></div>
+              {{end}}
+              </dl>
+            </section>
+          {{end}}
+          </div>
+          <p class="form-hint">表中时间为一个完整周期。内存或根分区占用达到 90% 并持续至少 30 秒时告警，降至 85% 以下解除。查看日志、查询状态和测速不会触发操作灯效。</p>
+        </div>
+      </details>
+      <noscript><p class="form-state">请启用 JavaScript 后调节指示灯。刷新页面可查看当前状态。</p></noscript>
+      <form id="led-editor" class="data-panel" action="/modules/led" method="post" autocomplete="off" hidden>
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <fieldset class="led-modes">
+          <legend>灯效</legend>
+          <div class="led-options">
+          {{range .Modes}}
+            <label><input type="radio" name="effect" value="{{.Key}}" data-min="{{.Min}}" data-max="{{.Max}}" data-default="{{.Default}}"{{if eq .Key $.Draft.Effect}} checked{{end}}><span>{{.Label}}</span></label>
+          {{end}}
+          </div>
+        </fieldset>
+        <fieldset id="led-controls">
+          <legend class="visually-hidden">灯效参数</legend>
+          <div class="led-grid">
+            <div class="led-palette">
+              <h3 id="led-color-title">颜色</h3>
+              <div id="led-swatches" role="group" aria-label="快捷颜色">
+                <button type="button" data-color="#FF0000" aria-label="红色"></button>
+                <button type="button" data-color="#00FF00" aria-label="绿色"></button>
+                <button type="button" data-color="#0000FF" aria-label="蓝色"></button>
+                <button type="button" data-color="#FFFF00" aria-label="黄色"></button>
+                <button type="button" data-color="#00FFFF" aria-label="青色"></button>
+                <button type="button" data-color="#FF00FF" aria-label="紫色"></button>
+                <button type="button" data-color="#FFFFFF" aria-label="白色"></button>
+              </div>
+              <div id="led-colors" data-initial="{{range .Draft.Colors}}#{{.}} {{end}}"></div>
+              <div id="led-gradient" hidden>
+                <button type="button" class="text-link" id="led-add">＋ 添加颜色</button>
+                <div id="led-strip" aria-hidden="true"></div>
+                <p class="form-hint">选择 2～8 种颜色，按顺序渐变后回到第一种。快捷颜色会替换选中项。</p>
+              </div>
+            </div>
+            <div class="led-values">
+              <div>
+                <div class="led-value"><label for="led-brightness">亮度</label><output for="led-brightness" id="led-level"></output></div>
+                <input type="range" min="1" max="100" name="brightness" value="{{.Draft.Brightness}}" id="led-brightness">
+              </div>
+              <div id="led-rate">
+                <div class="led-value"><label for="led-period">周期</label><div><input id="led-period" name="period_ms" type="number" inputmode="numeric" value="{{.Draft.Period}}" required> 毫秒</div></div>
+                <input type="range" id="led-speed" aria-label="周期（毫秒）">
+                <small class="form-hint" id="led-time-hint"></small>
+              </div>
+              <p class="form-hint" id="led-cost"></p>
+            </div>
+          </div>
+        </fieldset>
+        <p id="led-off" class="form-hint" hidden>熄灭主机指示灯，设备继续正常运行。</p>
+        <footer class="led-actions">
+          <p class="form-hint">预览 10 秒后自动恢复。应用后保留至设备或灯控服务重启。</p>
+          <div>
+            <button type="submit" class="secondary-button" name="action" value="preview">预览 10 秒</button>
+            <button type="submit" class="primary-button" name="action" value="apply">应用灯效</button>
+          </div>
+        </footer>
+      </form>
+      <template id="led-row">
+        <div class="led-row">
+          <span class="led-order"></span>
+          <input type="color" class="led-picker">
+          <input class="led-hex" type="text" name="color" required pattern="#[0-9a-fA-F]{6}" maxlength="7" spellcheck="false" title="请输入 # 加六位十六进制色值">
+          <button type="button" class="text-link led-remove">移除</button>
+        </div>
+      </template>
+      <dialog id="led-review" class="config-review" aria-labelledby="led-prompt">
+        <h2 id="led-prompt"></h2><p></p>
+        <form method="dialog"><button class="secondary-button" value="cancel" autofocus>取消</button><button class="primary-button" value="accept">确认</button></form>
+      </dialog>
+      {{end}}
+    </div></main>
+  </div>
+</body>
+</html>

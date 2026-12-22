@@ -1,0 +1,14 @@
+[Unit]
+Description=JZ02 RGB indicator control socket
+
+[Socket]
+ListenSequentialPacket=/run/jz02-led.sock
+Accept=no
+SocketUser=root
+SocketGroup=jz02-console
+SocketMode=0660
+Backlog=16
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

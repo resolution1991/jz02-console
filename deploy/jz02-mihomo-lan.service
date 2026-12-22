@@ -1,0 +1,45 @@
+[Unit]
+Description=JZ02V10 Wi-Fi LAN HTTP and SOCKS proxy
+After=NetworkManager.service jz02-mihomo.service
+Conflicts=jz02-mihomo.service
+StartLimitIntervalSec=45s
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=jz02-proxy
+Group=jz02-proxy
+CacheDirectory=jz02-proxy
+CacheDirectoryMode=0700
+RuntimeDirectory=jz02-mihomo-lan
+RuntimeDirectoryMode=0700
+ExecCondition=+/usr/bin/python3 -I -B /usr/local/libexec/jz02-proxy-lan.py ready
+ExecStartPre=+/usr/bin/python3 -I -B /usr/local/libexec/jz02-proxy-lan.py prepare
+ExecStart=/usr/local/libexec/jz02-mihomo -d /var/cache/jz02-proxy -f /run/jz02-proxy-lan/config.json -ext-ctl-unix /run/jz02-mihomo-lan/controller.sock
+ExecStartPost=-+/usr/bin/python3 -I -B /usr/local/libexec/jz02-proxy-runtime.py restore lan
+ExecStartPost=+/usr/bin/python3 -I -B /usr/local/libexec/jz02-proxy-lan.py attach
+ExecStopPost=+/usr/bin/python3 -I -B /usr/local/libexec/jz02-proxy-lan.py detach
+Restart=on-failure
+RestartSec=3s
+TimeoutStartSec=22s
+TimeoutStopSec=16s
+Environment=GOMAXPROCS=2 GOMEMLIMIT=80MiB GODEBUG=netdns=go
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+UMask=0077
+TasksMax=28
+LimitNOFILE=512
+MemoryMax=120M

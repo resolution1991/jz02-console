@@ -1,0 +1,26 @@
+[Unit]
+Description=JZ02 SakuraFrp management request
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/jz02-frpc-broker.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+StateDirectory=jz02-frpc-config
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ReadWritePaths=/etc/systemd/system/multi-user.target.wants
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+RuntimeMaxSec=35s
+TasksMax=8
+MemoryMax=40M

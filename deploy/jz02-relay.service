@@ -1,0 +1,32 @@
+[Unit]
+Description=JZ02 forwarding-only SSH endpoint
+After=network.target
+ConditionPathExists=/var/lib/jz02-relay/current/sshd_config
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=exec
+ExecStartPre=/usr/bin/install -d -m 0755 /run/sshd
+ExecStartPre=/usr/sbin/sshd -t -f /var/lib/jz02-relay/current/sshd_config
+ExecStart=/usr/sbin/sshd -D -e -f /var/lib/jz02-relay/current/sshd_config
+ExecStartPost=/usr/bin/python3 -I -B /usr/local/libexec/jz02-relay-broker.py ready
+KillMode=control-group
+TimeoutStartSec=15s
+TimeoutStopSec=5s
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+ProtectSystem=full
+ProtectHome=yes
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+TasksMax=64
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

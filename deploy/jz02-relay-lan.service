@@ -1,0 +1,35 @@
+[Unit]
+Description=JZ02 direct TCP forwarding on the approved local Wi-Fi
+After=NetworkManager.service
+ConditionPathExists=/var/lib/jz02-relay/current/lan.json
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+User=jz02-relay-lan
+RuntimeDirectory=jz02-relay-lan
+RuntimeDirectoryMode=0700
+LoadCredential=store:/var/lib/jz02-relay/current
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/jz02-relay-lan.py
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=4s
+KillMode=control-group
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+TasksMax=48
+LimitNOFILE=192
+MemoryMax=60M
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
