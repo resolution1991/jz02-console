@@ -19,4 +19,7 @@
 <symbol id="antenna" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-2m5 2v-6m5 6V8m5 10V4"/></g></symbol>
 <symbol id="container" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.8 8.5 4.9v8.7L12 21.2l-8.5-4.8V7.7zM3.7 7.8 12 12.5l8.3-4.7M12 12.5v8.4M7.9 5.3l8.2 4.8"/></g></symbol>
 <symbol id="lamp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-3-3.5-4.2-3.5-8a6.5 6.5 0 0 1 13 0c0 3.8-3.5 5-3.5 8H9zm1 4h4"/></g></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2m16.6 0h2.2M4.6 4.6l1.6 1.6m11.6 11.6 1.6 1.6M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20.8 13.8A9.1 9.1 0 1 1 10.2 3.2a7.6 7.6 0 0 0 10.6 10.6Z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m4 12 5 5L20 6"/></symbol>
 </svg>

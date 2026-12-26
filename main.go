@@ -390,6 +390,10 @@ func (a *console) render(w http.ResponseWriter, name string, status int, view pa
 		http.Error(w, "页面暂时无法显示。", http.StatusInternalServerError)
 		return
 	}
+	// Error pages also load the shared theme on routes without application scripts.
+	if policy := w.Header().Get("Content-Security-Policy"); name == "error.html" && policy != "" && !strings.Contains(policy, "script-src") {
+		w.Header().Set("Content-Security-Policy", policy+"; script-src 'self'")
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	page.WriteTo(w)

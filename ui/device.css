@@ -146,10 +146,13 @@
  .dv-identity { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px; padding-block:27px; }
  .dv-host-facts { border-top:0; border-left:1px solid var(--row-line); padding:6px 8px 6px 26px; margin:0; }
 }
+[data-theme="light"] .dv-host-icon { border-color:#c1ecd4; }
+[data-theme="light"] :is(.dv-host-icon,.dv-metric h3 .icon,.dv-shortcuts a>span,.dv-interface-icon) { color:var(--icon-green); }
 @media(min-width:1200px) {
+ [data-theme="light"] .dv-identity { --circuit:url("/assets/circuit-light.svg?v=1"); }
  .dv-identity {
    padding-right:110px;
-   background-image:linear-gradient(to right,var(--surface) calc(100% - 104px),transparent calc(100% - 45px)),url("/assets/circuit.svg?v=5");
+   background-image:linear-gradient(to right,var(--surface) calc(100% - 104px),transparent calc(100% - 45px)),var(--circuit,url("/assets/circuit.svg?v=5"));
    background-size:100% 100%,180px auto;
    background-position:right center;
    background-repeat:no-repeat;

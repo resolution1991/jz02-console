@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e0c0e">
-  <title>请求未完成 · JZ02V10</title><link rel="stylesheet" href="/assets/style.css?v=5"><link rel="icon" href="/assets/icon.svg?v=5">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{{template "theme-head" .}}
+  <title>请求未完成 · JZ02V10</title>
 </head><body class="error-page"><main class="error-card">
   {{template "brand" .}}<h1>请求未完成</h1><p role="alert">{{.Error}}</p>
   <div>{{if and .ReturnTo (ne .ReturnTo "/")}}<a class="primary-button" href="{{.ReturnTo}}">返回操作页面</a>{{end}}<a class="secondary-button" href="/">返回系统概览</a></div>

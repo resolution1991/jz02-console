@@ -1,5 +1,11 @@
+{{define "theme-head"}}
+  <meta name="theme-color" content="#0e0c0e">
+  <link rel="icon" href="/assets/icon.svg?v=5" type="image/svg+xml">
+  <script src="/assets/theme.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=6">
+{{end}}
 {{define "brand"}}<a class="brand" href="/" aria-label="JZ02V10 系统概览"><span class="brand-mark" aria-hidden="true">{{template "icon" "port"}}</span><span><strong>JZ02V10</strong><small>设备管理台</small></span></a>{{end}}
-{{define "icon"}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg?v=7#{{.}}"></use></svg>{{end}}
+{{define "icon"}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg?v=8#{{.}}"></use></svg>{{end}}
 {{define "nav-links"}}
 <nav aria-label="主导航" class="nav-links">
   <a href="/"{{if eq .Page "overview"}} aria-current="page"{{end}}>{{template "icon" "home"}}系统概览</a>
