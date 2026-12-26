@@ -1,4 +1,12 @@
 .dk-workspace { --dk-tab: #8d174a; --dk-control: #554650; }
+[data-theme="light"] .dk-workspace { --dk-tab: var(--nav-active); --dk-control: var(--control-line); }
+[data-theme="light"] .dk-tabs a[aria-current] { box-shadow: inset 0 -2px var(--accent); color: var(--link); }
+[data-theme="light"] :is(.dk-search,.dk-fields) input::placeholder { color: var(--muted); }
+[data-theme="light"] .dk-switch-track { border-color: var(--control-line); background: var(--line); }
+[data-theme="light"] .dk-switch-track::after { background: var(--surface); }
+[data-theme="light"] .dk-list-panel { background: var(--surface); }
+[data-theme="light"] .dk-table th, [data-theme="light"] .dk-table tr:hover td { background: var(--inset); }
+[data-theme="light"] .dk-icon-button[data-confirm="停止"] { border-color: var(--error); color: var(--error); }
 .dk-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
 .dk-icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .dk-header { min-height: 46px; margin-bottom: 27px; }

@@ -1,9 +1,9 @@
 {{define "relay-seal"}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="revision" value="{{.State.Revision}}">{{end}}
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e0c0e">
-<title>{{if eq .Tab "uplink"}}上网方式{{else}}服务发布{{end}} · JZ02V10</title><link rel="icon" href="/assets/icon.svg?v=5">
-<link rel="stylesheet" href="/assets/style.css?v=5"><link rel="stylesheet" href="/assets/proxy.css?v=5"><link rel="stylesheet" href="/assets/relay.css?v=5"><link rel="stylesheet" href="/assets/relay_presets.css?v=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{{template "theme-head" .}}
+<title>{{if eq .Tab "uplink"}}上网方式{{else}}服务发布{{end}} · JZ02V10</title>
+<link rel="stylesheet" href="/assets/proxy.css?v=5"><link rel="stylesheet" href="/assets/relay.css?v=5"><link rel="stylesheet" href="/assets/relay_presets.css?v=1">
 <script defer src="/assets/relay.js?v=1"></script><script defer src="/assets/relay_presets.js?v=1"></script></head><body>
 <a class="skip-link" href="#content">跳转到主要内容</a><div class="console-shell">{{template "navigation" .Navigation}}
 <main class="workspace" id="content" tabindex="-1"><div class="workspace-inner proxy-workspace relay-workspace">

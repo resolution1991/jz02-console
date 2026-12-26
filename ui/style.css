@@ -28,6 +28,39 @@
   color: var(--text);
   background: var(--canvas);
 }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #fff;
+  --surface: #fff;
+  --inset: #f1fcf6;
+  --text: #192922;
+  --muted: #596963;
+  --line: #d2e2d9;
+  --control-line: #839e90;
+  --row-line: #dce8e1;
+  --nav: #fff;
+  --nav-hover: #f1fcf6;
+  --nav-active: #e6f9ef;
+  --accent: #71d6a1;
+  --accent-hover: #a2eac2;
+  --link: #19764e;
+  --focus: #269461;
+  --accent-text: #13482f;
+  --icon-green: #31ae74;
+  --success: #16683f;
+  --error: #b12b40;
+  --success-surface: #e6f9ef;
+  --error-surface: #fff1f2;
+  --warning: #86510b;
+  --warning-surface: #fff7e7;
+}
+[data-theme="light"] .brand-mark { background: #a2eac2; }
+[data-theme="light"] :is(.action-icon, .module-symbol, .config-kind, .nav-links [aria-current] .icon) { color: var(--icon-green); }
+[data-theme="light"] .primary-button { background: var(--surface); color: var(--link); border-color: var(--accent); }
+[data-theme="light"] .primary-button:hover:not(:disabled) { background: var(--nav-active); border-color: var(--link); }
+[data-theme="light"] :is(.entry-card, .mobile-menu, dialog) { box-shadow: 0 8px 28px #164b3021; }
+[data-theme="light"] dialog::backdrop { background: #10251c55; }
+[data-theme="light"] .segments input:checked + span { box-shadow: 0 1px 4px #164b3026; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 0; }
 h1, h2, h3, p, dl, dd, fieldset { margin: 0; }
@@ -78,6 +111,22 @@ code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 .secondary-button { border-color: var(--control-line); background: var(--surface); color: var(--text); }
 .secondary-button:hover:not(:disabled) { background: var(--nav-hover); border-color: var(--accent); }
 .refresh { border-color: var(--line); }
+.header-tools.overview-tools { gap: 10px; flex-wrap: nowrap; }
+.overview-tools .sample-time { margin-right: 6px; }
+.overview-tools .refresh { flex: none; }
+.theme-picker { position: relative; flex: none; }
+.theme-toggle { width: 40px; padding: 0; border-color: var(--line); color: var(--link); }
+[data-theme="light"] .theme-toggle { color: #249f67; }
+.theme-toggle[aria-expanded="true"] { border-color: var(--accent); }
+#theme-options { position: absolute; top: 100%; right: 0; padding-top: 8px; z-index: 2; }
+.theme-menu { width: 176px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 22px #0004; }
+[data-theme="light"] .theme-menu { box-shadow: 0 6px 22px #164b3021, 0 1px 4px #164b300a; }
+.theme-menu button { display: flex; align-items: center; gap: 11px; width: 100%; height: 40px; padding: 0 11px; border: 0; border-radius: 6px; color: var(--text); background: var(--surface); font-size: 14px; font-weight: 500; }
+.theme-menu button:hover { background: var(--nav-hover); }
+.theme-menu button[aria-pressed="true"] { background: var(--nav-active); color: var(--link); font-weight: 650; }
+.theme-menu .icon, .theme-letter { width: 19px; height: 19px; text-align: center; font: 600 18px/19px system-ui; }
+.theme-menu .icon:last-child { margin-left: auto; width: 16px; }
+.theme-menu [aria-pressed="false"] .icon:last-child { visibility: hidden; }
 .text-link { display: inline-flex; align-items: center; gap: 4px; padding: 2px; color: var(--link); background: none; border: 0; font-weight: 600; font-size: 14px; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }
 .text-link .icon { width: 15px; height: 15px; }
@@ -117,6 +166,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 9px; }
   .console-shell { grid-template-columns: 178px minmax(0,1fr); }
   .header-tools { gap: 6px; }
   .sample-time { max-width: 160px; }
+  .overview-tools .sample-time { min-width: 136px; }
 }
 @media (max-width: 760px) {
   .console-shell { display: block; }
@@ -138,6 +188,9 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 9px; }
   .page-header { flex-wrap: wrap; margin-bottom: 17px; }
   .header-tools { width: 100%; justify-content: space-between; gap: 5px; }
   .refresh { min-height: 34px; padding: 5px 11px; }
+  .header-tools.overview-tools { gap: 6px; justify-content: flex-end; }
+  .overview-tools .sample-time { margin-right: auto; }
+  .theme-toggle { width: 34px; min-height: 34px; }
   .section { margin-top: 20px; }
   .action-link { padding: 10px 12px; gap: 10px; }
   .search-box { flex: 1 1 100%; }
