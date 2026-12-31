@@ -2,7 +2,7 @@
 
 为运行 Debian 的 JZ02V10 设备提供中文 Web 管理台。通过手机或电脑查看蜂窝网络和 Wi-Fi 出口，管理热点、系统服务与容器，把设备上的服务开放给指定网络，并用板载 RGB 灯显示连接和任务状态。
 
-[开发指南](docs/development.md) · [设备部署](docs/deployment.md) · [功能手册](docs/features.md) · [模块开发](docs/module-development.md) · [MIT 许可证](LICENSE)
+[开发指南](docs/development.md) · [设备部署](docs/deployment.md) · [功能手册](docs/features.md) · [模块开发](docs/module-development.md) · [MITNC-1.0 许可证](LICENSE)
 
 ## 在本机预览
 
@@ -46,4 +46,6 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o bin
 
 提交前按[开发指南](docs/development.md)运行相关测试。报告问题时请说明系统版本、启用的模块、复现步骤和预期结果，删除令牌、订阅地址、无线网络标识和账号信息。文档中的实机记录对应各自标注的历史版本。
 
-项目源码按 [MIT](LICENSE) 授权。外部程序、数据集和依赖各自遵循其原有许可。
+本项目中由维护者享有版权的原创内容采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 许可。维护者不授权 Anthropic 及协议第 2 条定义的其他排除方抓取、训练或以其他方式使用这些内容。第三方代码、字体、数据及其他材料沿用各自的许可。
+
+本次变更前已按 [MIT](LICENSE-MIT) 发布的副本继续享有原授权。Kongtu5i 在本次变更前提交的贡献仍按 MIT 许可。
